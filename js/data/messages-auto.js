@@ -190,7 +190,10 @@ export const AUTO_MESSAGES = {
       "Mong ông bà sang năm mới luôn vui khỏe, an hưởng tuổi già và tràn ngập niềm vui sum vầy cùng con cháu."
     ],
     "family": [
-      "Chúc cho mái nhà chung của chúng ta năm mới luôn đong đầy yêu thương, mọi thành viên đều khỏe mạnh và bình an."
+      "Chúc cho mái nhà chung của chúng ta năm mới luôn đong đầy yêu thương, mọi thành viên đều khỏe mạnh và bình an.",
+      "Mong rằng mọi thành viên trong nhà năm mới đều dồi dào sức khỏe, công việc thuận lợi và luôn giữ được sự gắn kết yêu thương.",
+      "Chúc cho tổ ấm của chúng ta năm mới lúc nào cũng đỏ lửa, rộn ràng tiếng cười và ngập tràn những tin vui bất ngờ.",
+      "Xuân về chúc cả nhà mình vạn sự hanh thông, mọi kế hoạch dự định đều suôn sẻ và gặt hái nhiều thành quả tốt đẹp."
     ],
     "relatives": [
       "Năm mới sang, chúc đại gia đình mình một năm vạn sự hanh thông, nhà cửa lúc nào cũng rộn ràng tiếng cười.",
@@ -205,6 +208,15 @@ export const AUTO_MESSAGES = {
     "partner": [
       "Kính chúc quý đối tác một năm mới bứt phá mạnh mẽ, hợp tác bền chặt và cùng nhau gặt hái nhiều thắng lợi mới.",
       "Năm mới sang, chúc quý đối tác vạn sự khởi sắc, dòng tiền hanh thông và uy tín ngày càng lan tỏa rộng rãi."
+    ],
+    "friend": [
+      "Năm mới chúc bạn tôi bớt gánh lo âu, tiền tài rủng rỉnh và lúc nào cũng cười tươi như hoa mai ngày Tết.",
+      "Chúc bạn một năm mới thăng hạng toàn diện từ sự nghiệp đến tình duyên, đi đâu cũng gặp may mắn và luôn giữ tinh thần lạc quan.",
+      "Mong rằng năm mới này chúng ta sẽ có thêm nhiều chuyến đi xa và những buổi tụ tập rôm rả, chúc bạn vạn sự hanh thông."
+    ],
+    "default": [
+      "Chúc cho năm mới mang đến những khởi đầu suôn sẻ, mở ra nhiều cơ hội mới và đong đầy những khoảnh khắc hạnh phúc.",
+      "Gửi lời chúc tốt đẹp nhất cho những ngày đầu năm, mong mọi điều may mắn và bình an sẽ đến với tất cả mọi người."
     ]
   },
   "valentine": {
@@ -220,7 +232,29 @@ export const AUTO_MESSAGES = {
     ],
     "friend": [
       "Chúc đứa bạn thân của tôi sớm thoát ế để còn có người đi chơi ngày này. Valentine vui vẻ và luôn rực rỡ nhé!",
-      "Cảm ơn bạn vì luôn là đứa chịu nghe tôi than thở mọi chuyện trên đời. Chúc bạn một mùa Valentine thật nhiều niềm vui và sớm tìm được một nửa ưng ý."
+      "Cảm ơn bạn vì luôn là đứa chịu nghe tôi than thở mọi chuyện trên đời. Chúc bạn một mùa Valentine thật nhiều niềm vui và sớm tìm được một nửa ưng ý.",
+      "Dù có người yêu hay chưa, mong là bạn tôi hôm nay cũng sẽ được ăn thật ngon và nhận thật nhiều hoa nhé!",
+      "Cảm ơn vì đã luôn đồng hành cùng tôi qua mọi thăng trầm của tuổi trẻ. Chúc tình bạn của chúng ta mãi bền lâu."
+    ],
+    "default": [
+      "Mong rằng ngày lễ tình yêu năm nay sẽ mang lại cho bạn thật nhiều niềm vui và những khoảnh khắc đáng nhớ bên những người thân thương.",
+      "Gửi những năng lượng yêu thương nhất đến bạn trong ngày 14 tháng 2. Chúc bạn luôn cảm thấy được trân trọng và hạnh phúc.",
+      "Tình yêu luôn hiện hữu ở những điều giản dị nhất xung quanh chúng ta. Chúc bạn một ngày Valentine thật an yên và ngọt ngào."
+    ],
+    "lover": [
+      "Khoảnh khắc tuyệt vời nhất là khi nhận ra chúng ta thuộc về nhau. Chúc người thương của anh/em một mùa Valentine thật trọn vẹn.",
+      "Cảm ơn bạn đã xuất hiện và biến những ngày bình thường nhất của mình thành một bộ phim lãng mạn. Happy Valentine!",
+      "Chẳng cần những lời hứa hẹn quá xa xôi, chỉ cần hôm nay và mãi sau chúng ta vẫn nắm chặt tay nhau thế này. Chúc mừng ngày lễ tình yêu!"
+    ]
+  },
+  "doctors-day-27-02": {
+    "family": [
+      "Cảm ơn ba mẹ đã luôn kiên nhẫn, tận tụy với nghề y để cứu người. Chúc ba mẹ ngày 27/2 thật trọn vẹn và luôn bình an.",
+      "Con rất tự hào về công việc cao quý mà gia đình mình đang theo đuổi. Nhân ngày Thầy thuốc Việt Nam, con chúc nhà mình luôn mạnh khỏe để tiếp tục sứ mệnh.",
+      "Nhìn những ca trực xuyên đêm của mẹ, con càng thương và trân trọng nghề bác sĩ nhiều hơn. Mong mẹ luôn giữ gìn sức khỏe để vững tay chèo."
+    ],
+    "doctor": [
+      "Kính chúc y bác sĩ luôn giữ vững tấm lòng của lương y, tiếp tục là chỗ dựa vững chắc cho sức khỏe của nhân dân."
     ]
   }
 };

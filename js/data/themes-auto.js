@@ -134,5 +134,48 @@ export const AUTO_THEMES = [
       ],
       "charRatio": 0.2
     }
+  },
+  {
+    "id": "ruby-velvet",
+    "name": "Ruby Velvet",
+    "description": "Sắc đỏ ruby ấm áp và ánh nhũ vàng cho Giáng sinh rực rỡ.",
+    "colors": [
+      "#8b0000",
+      "#d4af37",
+      "#500000"
+    ],
+    "intro": "gift",
+    "group": "intl",
+    "occasionId": "christmas",
+    "sample": "Giáng Sinh An Lành",
+    "seal": "🎄",
+    "decor": [
+      "🎄",
+      "⭐",
+      "🎁"
+    ],
+    "ambient": {
+      "chars": [
+        "❄",
+        "✨",
+        "⭐",
+        "🌟"
+      ],
+      "count": 18,
+      "motion": "fall"
+    },
+    "confetti": {
+      "colors": [
+        "#d4af37",
+        "#ffffff",
+        "#ff4d4d",
+        "#ffe600"
+      ],
+      "chars": [
+        "❄",
+        "⭐"
+      ],
+      "charRatio": 0.2
+    }
   }
 ];
