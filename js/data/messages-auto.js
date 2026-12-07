@@ -190,7 +190,10 @@ export const AUTO_MESSAGES = {
       "Mong ông bà sang năm mới luôn vui khỏe, an hưởng tuổi già và tràn ngập niềm vui sum vầy cùng con cháu."
     ],
     "family": [
-      "Chúc cho mái nhà chung của chúng ta năm mới luôn đong đầy yêu thương, mọi thành viên đều khỏe mạnh và bình an."
+      "Chúc cho mái nhà chung của chúng ta năm mới luôn đong đầy yêu thương, mọi thành viên đều khỏe mạnh và bình an.",
+      "Mùng 1 Tết về, chúc cả nhà mình luôn rộn rã tiếng cười quanh mâm cơm ấm áp, năm mới mọi người đều khỏe mạnh và tràn đầy năng lượng.",
+      "Cảm ơn gia đình mình đã luôn là chốn bình yên nhất sau những ngày bận rộn. Chúc nhà ta năm mới thêm nhiều kỷ niệm đẹp và lúc nào cũng gắn bó yêu thương.",
+      "Sắc xuân rộn ràng ngoài ngõ, chúc gia đình mình bước sang năm mới thật nhiều niềm vui, mọi dự định của từng thành viên đều suôn sẻ và trọn vẹn."
     ],
     "relatives": [
       "Năm mới sang, chúc đại gia đình mình một năm vạn sự hanh thông, nhà cửa lúc nào cũng rộn ràng tiếng cười.",
@@ -205,6 +208,15 @@ export const AUTO_MESSAGES = {
     "partner": [
       "Kính chúc quý đối tác một năm mới bứt phá mạnh mẽ, hợp tác bền chặt và cùng nhau gặt hái nhiều thắng lợi mới.",
       "Năm mới sang, chúc quý đối tác vạn sự khởi sắc, dòng tiền hanh thông và uy tín ngày càng lan tỏa rộng rãi."
+    ],
+    "friend": [
+      "Mùng 1 Tết đến rồi, chúc bạn ăn ngon ngủ kỹ, cười tươi cả năm và mọi deadline đều tự động tránh xa. Rảnh là tụ họp ngay nhé!",
+      "Cảm ơn bạn vì một năm qua đã luôn đồng hành cùng mình. Chúc năm mới của bạn ngập tràn năng lượng, đi thật nhiều nơi và thử thật nhiều điều mới mẻ!",
+      "Xuân sang rộn ràng, chúc bạn gác lại hết muộn phiền năm cũ để đón một hành trình mới thật rực rỡ, sức khỏe dồi dào và ngày nào cũng có chuyện vui để kể."
+    ],
+    "default": [
+      "Nắng xuân ấm áp gõ cửa ngày đầu năm, chúc bạn đón một mùa Tết thật rộn ràng, mở ra hành trình mới với tràn đầy hy vọng và những khởi đầu thuận lợi.",
+      "Chúc mừng năm mới! Mong cho sắc xuân rực rỡ mang đến thật nhiều niềm vui, tinh thần phơi phới và những ngày tháng bình an suốt cả năm dài."
     ]
   },
   "valentine": {
@@ -220,7 +232,29 @@ export const AUTO_MESSAGES = {
     ],
     "friend": [
       "Chúc đứa bạn thân của tôi sớm thoát ế để còn có người đi chơi ngày này. Valentine vui vẻ và luôn rực rỡ nhé!",
-      "Cảm ơn bạn vì luôn là đứa chịu nghe tôi than thở mọi chuyện trên đời. Chúc bạn một mùa Valentine thật nhiều niềm vui và sớm tìm được một nửa ưng ý."
+      "Cảm ơn bạn vì luôn là đứa chịu nghe tôi than thở mọi chuyện trên đời. Chúc bạn một mùa Valentine thật nhiều niềm vui và sớm tìm được một nửa ưng ý.",
+      "Chúc cho đứa bạn tâm giao của tôi lúc nào cũng giữ được năng lượng tích cực và trái tim rộng mở. Valentine vui vẻ nhé!",
+      "Dù không có người yêu để đi chơi thì vẫn còn có tôi ở đây sẵn sàng ăn uống cùng bạn trong ngày này. Chúc bạn Valentine thật vui!"
+    ],
+    "default": [
+      "Mong rằng ngày Valentine này sẽ mang lại thật nhiều nụ cười và những khoảnh khắc đáng nhớ cho bạn.",
+      "Chúc mừng ngày lễ tình yêu, hy vọng bạn luôn cảm nhận được sự ấm áp và yêu thương từ những người xung quanh.",
+      "Một lời chúc tốt đẹp gửi đến bạn trong ngày 14 tháng 2, chúc cho mọi điều ngọt ngào sẽ đến với bạn."
+    ],
+    "lover": [
+      "Chỉ cần nghĩ đến việc có bạn đồng hành trên con đường phía trước là mình đã thấy mọi thứ thật tuyệt vời rồi. Happy Valentine!",
+      "Cảm ơn bạn vì đã bước vào và thắp sáng những góc nhỏ trong tâm hồn mình. Chúc chúng ta có một mùa lễ tình yêu trọn vẹn.",
+      "Hôm nay là ngày để nhắc nhở bản thân rằng mình thật may mắn khi có bạn trong đời. Chúc mừng Valentine người đặc biệt của mình!"
+    ]
+  },
+  "doctors-day-27-02": {
+    "family": [
+      "Cảm ơn ba mẹ đã luôn kiên nhẫn và tận tụy với nghề y, dẫu cho đôi khi những bữa cơm gia đình phải vội vàng. Con tự hào về sứ mệnh cao cả mà ba mẹ đang gánh vác.",
+      "Nhân ngày 27/2, con chúc ba mẹ luôn giữ được ngọn lửa đam mê và trái tim ấm áp dành cho người bệnh. Mong ba mẹ luôn khỏe mạnh để vững vàng trên con đường cứu người.",
+      "Con hiểu đằng sau những ca trực đêm vất vả là sự hy sinh thầm lặng của ba mẹ vì sức khỏe cộng đồng. Chúc ba mẹ một ngày 27/2 thật trọn vẹn và bình an."
+    ],
+    "doctor": [
+      "Kính chúc bác sĩ luôn giữ vững sự tinh tường và tấm lòng nhân ái để tiếp tục mang lại sự sống cho nhiều bệnh nhân hơn nữa. Xin gửi lời tri ân sâu sắc đến những đóng góp thầm lặng của bác sĩ."
     ]
   }
 };
