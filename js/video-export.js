@@ -4,11 +4,14 @@
  * Video được VẼ LẠI trên canvas từ chính cấu hình theme/dịp (màu nền, khung chữ, font, hạt trang trí,
  * confetti, ký tự trang trí) chứ không phải quay màn hình, nên giống thiệp về màu sắc/bố cục/kiểu chữ
  * nhưng không giống từng điểm ảnh (không có hộp quà/phong bì mở, hiệu ứng mờ kính, âm thanh).
+ * Theme có cây thông 3D (`scene.kind === 'tree'`) dùng chung bộ vẽ với thiệp (js/tree-scene.js): cây thành hình to giữa khung,
+ * tên được viết dần quanh cây, rồi cây thu lên trên nhường chỗ cho khung chữ và tiếp tục xoay tới hết video (không giữ khung cuối).
  * Mã hóa bằng WebCodecs (VideoEncoder, H.264) và đóng gói MP4 bằng mp4-muxer (js/vendor/mp4-muxer.esm.js).
  */
 import { Muxer, ArrayBufferTarget } from './vendor/mp4-muxer.esm.js';
 import { getTheme } from './data/themes.js';
 import { getOccasion } from './occasion-engine.js';
+import { createTreePainter, TREE_SPIN, TREE_FORMED_AT } from './tree-scene.js';
 
 export const VIDEO_WIDTH = 360; // khổ vẽ (px logic); video thật là VIDEO_SCALE lần
 export const VIDEO_HEIGHT = 640;
@@ -92,6 +95,17 @@ export function hardShadow(shadow) {
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+const easeInOut = (x) => {
+  const v = clamp(x);
+  return v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
+};
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// Cây thông trong video (khổ 360×640 logic): khung to giữa màn hình lúc cây thành hình, khung nhỏ phía trên khi khung chữ hiện.
+const TREE_BIG = { y: 50, h: 520 };
+const TREE_SMALL = { y: 8, h: 300 };
+const TREE_TEXT_AT = TREE_FORMED_AT + 0.2; // khung chữ bắt đầu hiện sau khi tên đã quấn hết quanh cây
+const TREE_DURATION = TREE_TEXT_AT + 4.6; // đủ để đọc lời chúc trong khi cây vẫn xoay
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -239,6 +253,11 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
   ctx.setTransform(scale, 0, 0, scale, 0, 0); // mọi lệnh vẽ dùng toạ độ logic width×height
   const tools = makeTextTools(ctx);
   const rnd = mulberry32(hashSeed(`${data.occasion}|${data.theme}|${data.name}`));
+  const scene = theme.scene?.kind === 'tree' ? theme.scene : null;
+  const textAt = scene ? TREE_TEXT_AT : 0; // khung chữ và lời chúc lùi lại tới khi cây thành hình
+  const duration = scene ? TREE_DURATION : DURATION;
+  const hold = scene ? 0 : HOLD; // cây vẫn xoay tới hết video, không giữ khung cuối
+  let tree = null; // createTreePainter, dựng trong ready() khi font đã tải
 
   const headline = (data.title?.trim() || occ.headline).trim();
   const hbText = tk.upper ? headline.toUpperCase() : headline;
@@ -265,10 +284,11 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
   const innerW = panelW - 52;
   let L = null;
 
-  function layout() {
-    const hb = tools.fit(hbText, (s) => fontDisplay(s, 600), (s) => s * tk.spacingEm, innerW, 22, 13, 2);
-    const nm = tools.fit(data.name, (s) => fontDisplay(s, 700), () => 0, innerW, 44, 24, 2);
-    const maxPanelH = height - 2 * 56;
+  /** Bố cục khung chữ trong vùng [top, bottom] (mặc định giữa màn hình); theme có cây thông thì khung chữ nằm dưới cây, chữ nhỏ hơn. */
+  function layout({ top: regionTop = 56, bottom: regionBottom = height - 56, hbMax = 22, nameMax = 44 } = {}) {
+    const hb = tools.fit(hbText, (s) => fontDisplay(s, 600), (s) => s * tk.spacingEm, innerW, hbMax, 13, 2);
+    const nm = tools.fit(data.name, (s) => fontDisplay(s, 700), () => 0, innerW, nameMax, Math.min(24, nameMax), 2);
+    const maxPanelH = regionBottom - regionTop;
     const fixed = 30 /*pad top*/ + hb.lines.length * (hb.size * 1.25) + 8 + nm.lines.length * (nm.size * 1.15) + 8 + 34 /*divider*/ + 26 /*signoff*/ + 30; /*pad bottom*/
     const availWish = maxPanelH - fixed;
     let wish = null;
@@ -290,7 +310,7 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
     }
     const wishH = wish.lines.length * wish.size * 1.55;
     const panelH = fixed + wishH;
-    const top = Math.round((height - panelH) / 2);
+    const top = Math.round(regionTop + (maxPanelH - panelH) / 2);
     let y = top + 30;
     const rows = {};
     rows.hb = { y: y + hb.size * 0.95, ...hb };
@@ -540,6 +560,28 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
     }
   }
 
+  // Quầng sáng sau cây: màu lớp radial-gradient đầu tiên của --bg (nền thiệp có quầng này, nền video chỉ lấy lớp cuối).
+  const haloLayer = splitLayers(tk.bg).find((l) => /radial-gradient/i.test(l));
+  const haloColor = scene && haloLayer ? gradientStops(haloLayer)[0]?.color : null;
+
+  function drawTree(t) {
+    const k = easeInOut((t - textAt + 0.35) / 0.9);
+    const y = lerp(TREE_BIG.y, TREE_SMALL.y, k);
+    const h = lerp(TREE_BIG.h, TREE_SMALL.h, k);
+    if (haloColor) {
+      const cy = y + h * 0.42;
+      const r = h * 0.62;
+      const g = ctx.createRadialGradient(width / 2, cy, 0, width / 2, cy, r);
+      g.addColorStop(0, haloColor);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, cy - r, width, r * 2);
+    }
+    tree.drawSnow(ctx, t, 0, 0, width, height);
+    tree.setBox(0, y, width, h);
+    tree.drawTree(ctx, t, TREE_SPIN * t);
+  }
+
   function drawWatermark() {
     ctx.save();
     ctx.globalAlpha = 0.75;
@@ -555,7 +597,8 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
     canvas,
     width,
     height,
-    duration: DURATION,
+    duration,
+    hold,
     /** Đợi font tải xong (canvas chỉ dùng được font đã nạp) rồi tính bố cục. */
     async ready() {
       const fonts = [fontDisplay(24, 600), fontDisplay(24, 700), fontBody(14, 400), fontBody(14, 600)];
@@ -565,7 +608,10 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
       } catch {
         /* dùng font dự phòng */
       }
-      L = layout();
+      if (scene) {
+        tree = createTreePainter({ ...scene, name: data.name, family: tk.fontDisplay });
+        L = layout({ top: TREE_SMALL.y + TREE_SMALL.h - 4, bottom: height - 34, hbMax: 20, nameMax: 36 });
+      } else L = layout();
     },
     draw(t) {
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -573,8 +619,9 @@ export function createCardRenderer(data, { width = VIDEO_WIDTH, height = VIDEO_H
       drawBackground();
       drawDecor(t);
       drawAmbient(t);
-      drawPanel(t);
-      drawText(t);
+      if (tree) drawTree(t);
+      drawPanel(t - textAt);
+      drawText(t - textAt);
       drawConfetti(t);
       drawWatermark();
       return canvas;
@@ -623,12 +670,12 @@ export async function exportVideo(data, { onProgress, signal } = {}) {
   });
   encoder.configure(config);
 
-  const total = Math.round((DURATION + HOLD) * FPS);
+  const total = Math.round((r.duration + r.hold) * FPS);
   try {
     for (let i = 0; i < total; i++) {
       if (signal?.aborted) throw new DOMException('Đã hủy', 'AbortError');
       if (failure) throw failure;
-      const canvas = r.draw(Math.min(i / FPS, DURATION));
+      const canvas = r.draw(Math.min(i / FPS, r.duration));
       const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
       encoder.encode(frame, { keyFrame: i % FPS === 0 });
       frame.close();

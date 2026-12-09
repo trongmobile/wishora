@@ -9,8 +9,10 @@ test('track gửi event GoatCounter với đường dẫn click/<tên>[/<dịp>]
   track('create-card', 'women-day-20-10');
   track('create-card', 'x/../?name=Lan&message=bí mật'); // detail lạ bị làm sạch
   track('make-own', 'halloween');
+  track('reply-card', 'tet');
+  track('bulk-generate', 'tet');
   track('khong-co-event');
-  assert.deepEqual(calls.map((c) => c.path), ['click/copy-link', 'click/create-card/women-day-20-10', 'click/create-card/xnameLanmessagebmt', 'click/make-own/halloween']);
+  assert.deepEqual(calls.map((c) => c.path), ['click/copy-link', 'click/create-card/women-day-20-10', 'click/create-card/xnameLanmessagebmt', 'click/make-own/halloween', 'click/reply-card/tet', 'click/bulk-generate/tet']);
   assert.ok(calls.every((c) => c.event === true && c.title === EVENTS[c.path.split('/')[1]]));
   assert.ok(calls.every((c) => /^click\/[a-z-]+(\/[a-z0-9-]+)?$/i.test(c.path))); // chỉ chữ, số, gạch ngang — không thể mang theo dữ liệu tự do
 });

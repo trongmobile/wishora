@@ -86,6 +86,7 @@
             "theme",
             "occasion",
             "title",
+            "from",
             "effects",
             "anim",
           ].some(function (k) {
@@ -115,7 +116,7 @@
           if (document.documentElement.dataset.view === "greeting")
             return "/greeting";
           var p = new URLSearchParams(location.search).get("page");
-          return ["occasions", "create", "collections", "guide"].indexOf(p) >= 0
+          return ["occasions", "create", "collections", "guide", "bulk"].indexOf(p) >= 0
             ? "/" + p
             : "/";
         },
@@ -186,6 +187,7 @@
             >Bộ sưu tập thiệp</a
           >
           <a href="?page=guide" data-nav data-page-link="guide">Hướng dẫn</a>
+          <a href="?page=bulk" data-nav data-page-link="bulk">Gửi hàng loạt</a>
           <a
             class="btn btn-primary btn-sm nav-cta"
             href="?page=create"
@@ -481,6 +483,20 @@
               không thể thu hồi hay sửa thiệp đã gửi.
             </p>
             <h2>Câu hỏi thường gặp</h2>
+            <h3>Làm sao chúc hàng chục, hàng trăm người cùng lúc?</h3>
+            <p>
+              Dùng <a href="?page=bulk" data-nav>Gửi hàng loạt</a>: viết một mẫu
+              lời chúc có <strong>{tên}</strong>, dán danh sách tên (mỗi dòng một
+              người), rồi nhận về mỗi người một liên kết thiệp riêng. Bạn có thể
+              dán kết quả vào Excel/Google Sheets hoặc tải CSV. Mọi thứ chạy ngay
+              trên trình duyệt, danh sách tên không được gửi đi đâu.
+            </p>
+            <h3>Người nhận thiệp có chúc lại được không?</h3>
+            <p>
+              Có. Cuối thiệp có nút “Gửi thiệp đáp lại”. Nếu bạn điền tên ở ô
+              “Người gửi”, nút này mở sẵn trang tạo thiệp với tên bạn trong ô
+              người nhận.
+            </p>
             <h3>Link quá dài thì sao?</h3>
             <p>
               Lời chúc càng dài, link càng dài. Một số ứng dụng chat có thể cắt
@@ -550,6 +566,25 @@
                   aria-describedby="name-error"
                 />
                 <p class="error" id="name-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="from"
+                  >Người gửi <small>(tên bạn hoặc cửa hàng, tùy chọn)</small></label
+                >
+                <input
+                  id="from"
+                  name="from"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Ví dụ: Lan"
+                  aria-describedby="from-note from-error"
+                />
+                <p class="field-note" id="from-note">
+                  Hiện ở cuối thiệp. Người nhận bấm “Gửi thiệp đáp lại” sẽ có sẵn
+                  tên này trong ô người nhận.
+                </p>
+                <p class="error" id="from-error" role="alert"></p>
               </div>
 
               <fieldset class="field" id="relation-field">
@@ -667,6 +702,12 @@
                   🎬 Xuất video MP4 (điện thoại)
                 </button>
               </div>
+              <p class="bulk-hint">
+                Cần chúc nhiều người cùng lúc?
+                <a href="?page=bulk" id="bulk-hint-link" data-nav
+                  >Gửi hàng loạt, mỗi người một liên kết riêng →</a
+                >
+              </p>
 
               <section
                 id="video-panel"
@@ -717,8 +758,8 @@
                     </div>
                     <p class="url-note video-note">
                       Video được vẽ lại từ thiệp (bố cục, màu, chữ, hiệu ứng) ở
-                      khổ điện thoại 720×1280, dài khoảng 6 giây, không có âm
-                      thanh. Gửi qua Zalo/Messenger nên chọn "gửi dạng tệp" để
+                      khổ điện thoại 720×1280, dài khoảng 6 giây (cây thông Noel
+                      có tên khoảng 9 giây), không có âm thanh. Gửi qua Zalo/Messenger nên chọn "gửi dạng tệp" để
                       giữ nguyên chất lượng.
                     </p>
                   </div>
@@ -839,6 +880,185 @@
               <li><p>Mùa lễ hội cuối năm rộn ràng ghé đến rồi! Chúc bạn có những ngày Giáng sinh thật rực rỡ, nạp đầy năng lượng tươi mới để cùng nhau bứt phá trong năm sắp tới.</p><button type="button" class="btn btn-text btn-sm" data-use-wish>Dùng lời chúc này</button></li>
               <li><p>Nhạc Noel rộn rã vang lên báo hiệu một mùa Giáng sinh tươi vui nữa lại về. Cảm ơn bạn đã là người đồng hành ăn ý suốt năm qua, chúc bạn đón lễ thật rạng rỡ nhé!</p><button type="button" class="btn btn-text btn-sm" data-use-wish>Dùng lời chúc này</button></li>
             </ul>
+            <h2>Cây thông Noel 3D có tên</h2>
+            <p>Trend &quot;code cây thông Noel có tên&quot; không cần biết code: nhập tên người nhận, Wishora dựng một cây thông 3D bằng hạt sáng xoay tròn, tên người ấy quấn quanh thân cây như dải đèn. <a href="o/cay-thong-noel-co-ten/">Tạo cây thông Noel có tên</a></p>
+          </section>
+        </div>
+
+        <!-- ===== Gửi hàng loạt ===== -->
+        <div data-page="bulk" hidden>
+          <header class="page-head">
+            <h1 id="bulk-title" tabindex="-1">Gửi thiệp cho nhiều người cùng lúc</h1>
+            <p>
+              Dành cho shop, sales, HR… cần chúc hàng chục đến hàng trăm người.
+              Viết một mẫu có <strong>{tên}</strong>, dán danh sách tên, nhận về
+              mỗi người một liên kết thiệp riêng. Mọi thứ chạy ngay trên trình
+              duyệt của bạn — danh sách tên không được gửi đi đâu.
+            </p>
+          </header>
+          <section class="workbench" aria-label="Gửi hàng loạt">
+            <form id="bulk-form" class="card-form" novalidate autocomplete="off">
+              <div class="field">
+                <label for="bulk-occasion">Bước 1 · Dịp chúc mừng</label>
+                <select
+                  id="bulk-occasion"
+                  class="select select-block"
+                ></select>
+              </div>
+
+              <div class="field">
+                <label for="bulk-template"
+                  >Bước 2 · Mẫu lời chúc
+                  <span class="req" aria-hidden="true">*</span></label
+                >
+                <div class="bulk-tools">
+                  <button type="button" class="chip" id="bulk-insert">
+                    Chèn {tên}
+                  </button>
+                  <small
+                    >{tên} được thay đúng như bạn gõ trong danh sách (ví dụ “Chị Lan”)</small
+                  >
+                </div>
+                <textarea
+                  id="bulk-template"
+                  rows="6"
+                  maxlength="1000"
+                  placeholder="Ví dụ: Chúc {tên} và gia đình một năm mới an khang, thịnh vượng. Cảm ơn {tên} đã đồng hành cùng chúng tôi trong năm qua!"
+                  aria-describedby="bulk-template-error bulk-template-count"
+                ></textarea>
+                <div class="field-foot">
+                  <p class="error" id="bulk-template-error" role="alert"></p>
+                  <span class="counter" id="bulk-template-count" aria-live="polite"
+                    >0 / 1.000</span
+                  >
+                </div>
+                <div class="suggest" id="bulk-suggest-box">
+                  <p class="suggest-title">
+                    Lấy một lời chúc gợi ý làm mẫu
+                    <small>(rồi thêm {tên} vào)</small>
+                  </p>
+                  <div class="suggest-list" id="bulk-suggest-list"></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="bulk-names"
+                  >Bước 3 · Danh sách tên
+                  <span class="req" aria-hidden="true">*</span></label
+                >
+                <textarea
+                  id="bulk-names"
+                  rows="8"
+                  placeholder="Mỗi dòng một người, ví dụ:&#10;Chị Lan&#10;Anh Tuấn&#10;Cô Hương&#10;(dán từ Excel/Google Sheets thì lấy cột đầu tiên)"
+                  aria-describedby="bulk-names-error bulk-names-count"
+                ></textarea>
+                <div class="field-foot">
+                  <p class="error" id="bulk-names-error" role="alert"></p>
+                  <span class="counter" id="bulk-names-count" aria-live="polite"></span>
+                </div>
+                <p class="field-note">
+                  Tối đa 500 người mỗi lần. Kết quả giữ nguyên thứ tự dòng để bạn
+                  dán lại cạnh danh sách gốc.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="bulk-from"
+                  >Người gửi <small>(tên bạn hoặc cửa hàng, tùy chọn)</small></label
+                >
+                <input
+                  id="bulk-from"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Ví dụ: Hoa Mai Boutique"
+                  aria-describedby="bulk-from-note bulk-from-error"
+                />
+                <p class="field-note" id="bulk-from-note">
+                  Hiện ở cuối mỗi thiệp. Ai nhận được bấm “Gửi thiệp đáp lại” sẽ có
+                  sẵn tên này trong ô người nhận.
+                </p>
+                <p class="error" id="bulk-from-error" role="alert"></p>
+              </div>
+
+              <fieldset class="field">
+                <legend>Chọn theme</legend>
+                <div
+                  id="bulk-theme-grid"
+                  class="theme-grid"
+                  role="radiogroup"
+                  aria-label="Theme thiệp"
+                ></div>
+              </fieldset>
+
+              <details class="field bulk-more">
+                <summary>Tùy chọn thêm</summary>
+                <div class="field">
+                  <label for="bulk-card-title"
+                    >Tiêu đề thiệp <small>(tùy chọn, dùng chung cho mọi người)</small></label
+                  >
+                  <input id="bulk-card-title" type="text" maxlength="80" />
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="bulk-opt-anim" role="switch" checked />
+                  <span class="switch-ui" aria-hidden="true"></span>
+                  <span class="switch-text"
+                    ><strong>Hiệu ứng động</strong
+                    ><small>Hạt trang trí, confetti và chuyển cảnh</small></span
+                  >
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="bulk-opt-sfx" role="switch" checked />
+                  <span class="switch-ui" aria-hidden="true"></span>
+                  <span class="switch-text"
+                    ><strong>Hiệu ứng âm thanh</strong
+                    ><small>Chỉ phát khi người nhận bấm mở, họ vẫn tắt được</small></span
+                  >
+                </label>
+              </details>
+
+              <div class="actions">
+                <button type="submit" class="btn btn-primary" id="bulk-create">
+                  Tạo danh sách liên kết
+                </button>
+              </div>
+            </form>
+
+            <aside class="preview-col" aria-label="Xem trước thiệp">
+              <div class="preview-head">
+                <h2>Xem trước: <span id="bulk-preview-who">Minh Anh</span></h2>
+              </div>
+              <div class="preview-frame" data-size="mobile">
+                <div class="preview-host" id="bulk-preview-host"></div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-text preview-toggle"
+                id="bulk-stage-toggle"
+              >
+                Xem màn hình chúc mừng →
+              </button>
+            </aside>
+          </section>
+
+          <section class="bulk-result" id="bulk-result" aria-live="polite" hidden>
+            <h2>🎉 Đã tạo <span id="bulk-ok">0</span> liên kết</h2>
+            <ul class="bulk-notes" id="bulk-summary"></ul>
+            <div class="result-actions" id="bulk-actions">
+              <button type="button" class="btn btn-primary" id="bulk-copy-all">
+                Sao chép tên + liên kết
+              </button>
+              <button type="button" class="btn btn-ghost" id="bulk-copy-links">
+                Chỉ cột liên kết
+              </button>
+              <button type="button" class="btn btn-ghost" id="bulk-download">
+                Tải CSV
+              </button>
+            </div>
+            <p class="field-note">
+              Bấm tên một người để xem thử thiệp của họ. “Sao chép tên + liên kết”
+              dán vào Excel/Google Sheets ra hai cột.
+            </p>
+            <ol class="bulk-list" id="bulk-list"></ol>
           </section>
         </div>
       </main>
@@ -850,6 +1070,21 @@
             <p class="fl-cat">Sinh nhật &amp; kỷ niệm</p>
             <ul>
               <li><a href="o/birthday/">Sinh nhật</a></li>
+            </ul>
+          </div>
+          <div class="fl-group">
+            <p class="fl-cat">Sinh nhật theo người nhận</p>
+            <ul>
+              <li><a href="o/sinh-nhat-me/">Sinh nhật mẹ</a></li>
+              <li><a href="o/sinh-nhat-bo/">Sinh nhật bố</a></li>
+              <li><a href="o/sinh-nhat-vo/">Sinh nhật vợ</a></li>
+              <li><a href="o/sinh-nhat-chong/">Sinh nhật chồng</a></li>
+              <li><a href="o/sinh-nhat-nguoi-yeu/">Sinh nhật người yêu</a></li>
+              <li><a href="o/sinh-nhat-ban-than/">Sinh nhật bạn thân</a></li>
+              <li><a href="o/sinh-nhat-sep/">Sinh nhật sếp</a></li>
+              <li><a href="o/sinh-nhat-dong-nghiep/">Sinh nhật đồng nghiệp</a></li>
+              <li><a href="o/sinh-nhat-con/">Sinh nhật con</a></li>
+              <li><a href="o/sinh-nhat-co-giao/">Sinh nhật cô giáo</a></li>
             </ul>
           </div>
           <div class="fl-group">
@@ -900,6 +1135,7 @@
             <p class="fl-cat">Lễ hội quốc tế</p>
             <ul>
               <li><a href="o/christmas/">Giáng sinh 25/12</a></li>
+              <li><a href="o/cay-thong-noel-co-ten/">Cây thông Noel 3D có tên</a></li>
               <li><a href="o/halloween/">Halloween 31/10</a></li>
               <li><a href="o/happiness-day-20-03/">Quốc tế Hạnh phúc 20/3</a></li>
             </ul>

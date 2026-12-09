@@ -11,6 +11,8 @@
  * intro   : 'gift' | 'envelope'  — vật thể ở màn hình mở đầu
  * ambient : hạt trang trí nền  (motion: rise | fall | twinkle | drift)
  * confetti: màu + ký tự dùng cho confetti khi mở thiệp
+ * scene   : cảnh vẽ bằng canvas ở đầu màn hình chúc mừng (không bắt buộc). { kind: 'tree', colors, text, glow }: cây thông 3D
+ *           hạt sáng có tên người nhận quấn quanh (js/tree-scene.js) — colors: [lá, vàng, hồng, trắng], text/glow: màu dải tên
  */
 import { AUTO_THEMES } from './themes-auto.js';
 
@@ -232,6 +234,12 @@ const GREETING_THEMES = [
   }),
 
   // ---- Lễ hội quốc tế ----
+  g('intl', 'starlight-tree', 'Starlight Tree 3D', 'Cây thông 3D bằng hạt sáng xoay tròn, tên người nhận quấn quanh cây như dải đèn.', ['#0b1030', '#ffd56b', '#ff8fc8'], 'gift', {
+    sample: 'Merry Christmas', decor: ['', '', '❄'],
+    scene: { kind: 'tree', colors: ['#4dffb5', '#ffd56b', '#ff8fc8', '#ffffff'], text: '#fff4c8', glow: '#ffcf5a' },
+    // Không confetti: hạt sáng bay vào thành cây đã là màn "bùng nổ", confetti sẽ che cây đúng lúc nó đang hình thành.
+    ambient: amb(['✦', '·', '✧'], 18, 'twinkle'), confetti: NONE,
+  }),
   g('intl', 'christmas-wonderland', 'Christmas Wonderland', 'Tuyết rơi, cây thông và ánh đèn lấp lánh.', ['#0f5132', '#c0392b', '#fff3d6'], 'gift', {
     sample: 'Merry Christmas', decor: ['🎄', '🎁', '⭐'],
     ambient: amb(['❄️', '✨', '⭐', '🎄'], 22, 'fall'), confetti: cf(['#c0392b', '#2e8b57', '#f5c542', '#fff'], ['❄️', '⭐'], 0.3),

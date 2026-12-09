@@ -1,6 +1,8 @@
 /** Thư viện dùng chung cho build trang theo dịp: sinh HTML (có meta riêng, nội dung SEO), HTML ảnh OG, sitemap. */
 import { getTheme } from '../js/data/themes.js';
-import { CATEGORIES } from '../js/data/occasions.js';
+import { CATEGORIES, OCCASIONS } from '../js/data/occasions.js';
+import { BIRTHDAY_AUDIENCES, audienceHeading } from '../js/data/birthday-audiences.js';
+import { THEME_PAGES } from '../js/data/theme-pages.js';
 import { RELATIONS } from '../js/data/messages.js';
 import { formatDate } from '../js/calendar.js';
 
@@ -76,38 +78,79 @@ function dateText(o) {
  * Khối nội dung tĩnh của trang theo dịp: lời chúc mẫu nhóm theo người nhận (khớp cách người dùng tìm trên Google,
  * ví dụ "lời chúc 20/10 cho mẹ"). Nằm ngay trong HTML để Google đọc được mà không cần chạy JS.
  */
+const list = (items) =>
+  `<ul class="wish-list">${items.map((m) => `\n              <li><p>${esc(m)}</p><button type="button" class="btn btn-text btn-sm" data-use-wish>Dùng lời chúc này</button></li>`).join('')}\n            </ul>`;
+
 export function occasionContent(o) {
   const phrase = wishPhrase(o);
   // Mô tả đã nêu ngày (01/01, Mùng 1, tháng 5…) thì không lặp lại câu về ngày.
   const intro = /\d/.test(o.description) ? o.description : `${o.description} ${dateText(o)}`;
-  const list = (items) =>
-    `<ul class="wish-list">${items.map((m) => `\n              <li><p>${esc(m)}</p><button type="button" class="btn btn-text btn-sm" data-use-wish>Dùng lời chúc này</button></li>`).join('')}\n            </ul>`;
   const groups = Object.entries(o.messageTemplates)
     .filter(([rel, items]) => rel !== 'default' && RELATIONS[rel] && items.length)
     .map(([rel, items]) => `\n            <h3>${esc(`${phrase} cho ${RELATIONS[rel].toLowerCase()}`)}</h3>\n            ${list(items)}`);
   return `<section class="prose occ-seo" data-occasion="${esc(o.id)}" aria-labelledby="occ-seo-title">
             <h2 id="occ-seo-title">${esc(phrase)} hay, ý nghĩa</h2>
             <p>${esc(intro)} Chọn một mẫu bên dưới để dùng ngay, sửa lại cho đúng giọng của bạn rồi gửi thiệp bằng một đường link qua Zalo, Messenger — miễn phí, không cần đăng ký.</p>
-            ${list(o.messageTemplates.default ?? [])}${groups.join('')}
+            ${list(o.messageTemplates.default ?? [])}${groups.join('')}${themePageBlock(o)}${o.id === 'birthday' ? birthdayAudienceBlock() : ''}
           </section>`;
 }
 
-/** Trang tĩnh cho một dịp: cùng app, khác metadata và có sẵn nội dung của dịp (crawler không chạy JS nên phải có sẵn trong HTML). */
-export function renderPage(template, o) {
+/** Trên trang dịp: giới thiệu + link tới các trang theo theme của dịp (o/cay-thong-noel-co-ten/ trên trang Giáng sinh). */
+function themePageBlock(o) {
+  return THEME_PAGES.filter((p) => p.occasion === o.id)
+    .map((p) => `\n            <h2>${esc(p.name)}</h2>\n            <p>${esc(p.teaser)} <a href="o/${esc(p.slug)}/">${esc(p.linkText)}</a></p>`)
+    .join('');
+}
+
+// ---------------------------------------------------------------- Trang sinh nhật theo người nhận (o/sinh-nhat-me/…)
+const BIRTHDAY = OCCASIONS.find((o) => o.id === 'birthday');
+const lowerFirst = (t) => t[0].toLowerCase() + t.slice(1);
+
+/** Mô tả trang theo người nhận dưới dạng một "dịp" tối thiểu để dùng chung pagePath/ogPath/ogHtml (slug, tên, minh họa). */
+export const audiencePage = (a) => ({ slug: a.slug, name: a.name, category: 'birthday', cover: a.cover });
+
+/** Link tới các trang sinh nhật theo người nhận (trừ trang đang xem): vừa giúp người đọc đi tiếp, vừa là liên kết nội bộ cho Google. */
+export function audienceLinks(exceptSlug = '') {
+  const items = BIRTHDAY_AUDIENCES.filter((a) => a.slug !== exceptSlug).map((a) => `\n              <li><a href="o/${esc(a.slug)}/">${esc(a.name)}</a></li>`);
+  return `<ul class="aud-links">${items.join('')}\n            </ul>`;
+}
+
+function birthdayAudienceBlock() {
+  return `\n            <h2>Lời chúc sinh nhật theo từng người</h2>\n            <p>Mỗi người nhận một giọng riêng. Chọn trang đúng với người bạn muốn chúc để có lời chúc viết riêng cho họ.</p>\n            ${audienceLinks()}`;
+}
+
+/** Nội dung tĩnh của trang theo người nhận: mở đầu, lời chúc nhóm theo giọng/tình huống, gợi ý cách viết, link tới các trang khác. */
+export function audienceContent(a) {
+  const groups = a.groups.map((g) => `\n            <h3>${esc(g.title)}</h3>\n            ${list(g.wishes)}`).join('');
+  const tips = a.tips.items.map((t) => `\n              <li>${esc(t)}</li>`).join('');
+  return `<section class="prose occ-seo" data-occasion="${esc(BIRTHDAY.id)}" data-recipient="${esc(a.relation)}" aria-labelledby="occ-seo-title">
+            <h2 id="occ-seo-title">Lời chúc sinh nhật cho ${esc(a.who)} hay, ý nghĩa</h2>
+            ${a.intro.map((p) => `<p>${esc(p)}</p>`).join('\n            ')}
+            <p>Chọn một mẫu bên dưới để dùng ngay, sửa lại cho đúng giọng của bạn rồi gửi thiệp bằng một đường link qua Zalo, Messenger — miễn phí, không cần đăng ký.</p>${groups}
+            <h2>${esc(a.tips.title)}</h2>
+            <ul>${tips}
+            </ul>
+            <h2>Thiệp sinh nhật cho người khác</h2>
+            ${audienceLinks(a.slug)}
+            <p><a href="o/birthday/">Xem lời chúc sinh nhật chung cho mọi người</a>. Cần chúc nhiều người cùng lúc? <a href="?page=bulk&amp;occasion=birthday" data-nav>Gửi hàng loạt</a>: viết một mẫu có {tên}, dán danh sách tên, nhận về mỗi người một liên kết thiệp riêng.</p>
+          </section>`;
+}
+
+/**
+ * Dựng một trang tĩnh từ index.html: metadata riêng (tiêu đề SEO, mô tả, og:*, canonical, breadcrumb), HTML ban đầu là form tạo thiệp
+ * (không nháy trang chủ, crawler không chạy JS cũng thấy đúng nội dung) và khối nội dung của trang.
+ * `recipient`: id mối quan hệ cho trang theo người nhận (form chọn sẵn); `theme`: theme chọn sẵn (trang theo theme);
+ * `crumbs`: [{ name, item }] sau mục "Wishora".
+ */
+function buildPage(template, { occasionId, recipient = '', theme = '', seoTitle: titleSeo, seoDesc, ogTitle, ogDesc, url, image, imageAlt, crumbs, h1, content }) {
   const site = siteUrl(template);
-  const title = `Thiệp ${o.name} — Wishora`;
-  const desc = `${o.description} Tạo thiệp chúc mừng cá nhân hóa và gửi bằng một đường link.`;
-  const seoDesc = o.seo?.description
-    ? fillSeo(o.seo.description, o)
-    : `${o.description} Lời chúc mẫu có sẵn, tạo thiệp online miễn phí, gửi bằng một link.`;
-  const url = `${site}o/${o.slug}/`;
-  const image = `${site}${ogPath(o)}`;
-  let h = template.replace(/<title>[^<]*<\/title>/, `<title>${esc(seoTitle(o))}</title>`);
-  h = h.replace(/(<meta charset="utf-8" \/>)/, `$1\n    <base href="../../" />\n    <meta name="wishora-occasion" content="${esc(o.id)}" />`);
+  const meta = `\n    <meta name="wishora-occasion" content="${esc(occasionId)}" />${recipient ? `\n    <meta name="wishora-recipient" content="${esc(recipient)}" />` : ''}${theme ? `\n    <meta name="wishora-theme" content="${esc(theme)}" />` : ''}`;
+  let h = template.replace(/<title>[^<]*<\/title>/, `<title>${esc(titleSeo)}</title>`);
+  h = h.replace(/(<meta charset="utf-8" \/>)/, `$1\n    <base href="../../" />${meta}`);
   for (const [attr, key, v] of [
-    ['name', 'description', seoDesc], ['property', 'og:title', title], ['property', 'og:description', desc], ['property', 'og:url', url],
-    ['property', 'og:image', image], ['property', 'og:image:alt', `${o.name} — thiệp chúc mừng Wishora`],
-    ['name', 'twitter:title', title], ['name', 'twitter:description', desc], ['name', 'twitter:image', image],
+    ['name', 'description', seoDesc], ['property', 'og:title', ogTitle], ['property', 'og:description', ogDesc], ['property', 'og:url', url],
+    ['property', 'og:image', image], ['property', 'og:image:alt', imageAlt],
+    ['name', 'twitter:title', ogTitle], ['name', 'twitter:description', ogDesc], ['name', 'twitter:image', image],
   ]) h = setMeta(h, attr, key, v);
 
   if (!/<link rel="canonical" href="[^"]*" \/>/.test(h)) throw new Error('index.html thiếu link canonical');
@@ -117,20 +160,115 @@ export function renderPage(template, o) {
     jsonLd({
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Wishora', item: site },
-        { '@type': 'ListItem', position: 2, name: title.replace(/ — Wishora$/, ''), item: url },
-      ],
+      itemListElement: [{ name: 'Wishora', item: site }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
     }),
   );
 
-  // HTML ban đầu đã là form tạo thiệp của dịp (không nháy trang chủ, crawler không chạy JS cũng thấy đúng nội dung).
   h = swap(h, '<div data-page="home">', '<div data-page="home" hidden>');
   h = swap(h, '<div data-page="create" hidden>', '<div data-page="create">');
-  h = swap(h, '<h1 id="create-title" tabindex="-1">Tạo thiệp của bạn</h1>', `<h1 id="create-title" tabindex="-1">Tạo thiệp ${esc(o.name)}</h1>`);
-  h = swap(h, '<!-- occasion-content -->', occasionContent(o));
-  // Danh sách "sắp đến" phụ thuộc ngày build: để trống ở trang dịp (đang ẩn) để các trang này không đổi theo tuần.
+  h = swap(h, '<h1 id="create-title" tabindex="-1">Tạo thiệp của bạn</h1>', `<h1 id="create-title" tabindex="-1">${esc(h1)}</h1>`);
+  h = swap(h, '<!-- occasion-content -->', content);
+  // Danh sách "sắp đến" phụ thuộc ngày build: để trống ở các trang này (đang ẩn) để chúng không đổi theo tuần.
   return injectUpcomingLinks(h, []);
+}
+
+/** Trang tĩnh cho một dịp: cùng app, khác metadata và có sẵn nội dung của dịp (crawler không chạy JS nên phải có sẵn trong HTML). */
+export function renderPage(template, o) {
+  const site = siteUrl(template);
+  const title = `Thiệp ${o.name} — Wishora`;
+  const desc = `${o.description} Tạo thiệp chúc mừng cá nhân hóa và gửi bằng một đường link.`;
+  const url = `${site}o/${o.slug}/`;
+  return buildPage(template, {
+    occasionId: o.id,
+    seoTitle: seoTitle(o),
+    seoDesc: o.seo?.description ? fillSeo(o.seo.description, o) : `${o.description} Lời chúc mẫu có sẵn, tạo thiệp online miễn phí, gửi bằng một link.`,
+    ogTitle: title,
+    ogDesc: desc,
+    url,
+    image: `${site}${ogPath(o)}`,
+    imageAlt: `${o.name} — thiệp chúc mừng Wishora`,
+    crumbs: [{ name: title.replace(/ — Wishora$/, ''), item: url }],
+    h1: `Tạo thiệp ${o.name}`,
+    content: occasionContent(o),
+  });
+}
+
+/**
+ * Trang tĩnh sinh nhật cho một người nhận (o/sinh-nhat-me/…). Cùng app và cùng dịp `birthday`, nhưng có tiêu đề SEO, nội dung và
+ * ảnh OG riêng; mở trang trần sẽ vào form sinh nhật với mối quan hệ đã chọn sẵn (meta wishora-recipient, xem js/app.js).
+ */
+export function renderAudiencePage(template, a) {
+  const site = siteUrl(template);
+  const page = audiencePage(a);
+  const title = `Thiệp ${lowerFirst(a.name)} — Wishora`;
+  const url = `${site}o/${a.slug}/`;
+  const birthdayUrl = `${site}o/${BIRTHDAY.slug}/`;
+  return buildPage(template, {
+    occasionId: BIRTHDAY.id,
+    recipient: a.relation,
+    seoTitle: a.seoTitle,
+    seoDesc: a.seoDescription,
+    ogTitle: title,
+    ogDesc: `Thiệp sinh nhật cho ${a.who}: chọn lời chúc, tạo thiệp cá nhân hóa và gửi bằng một đường link.`,
+    url,
+    image: `${site}${ogPath(page)}`,
+    imageAlt: `${a.name} — thiệp chúc mừng Wishora`,
+    crumbs: [
+      { name: `Thiệp ${BIRTHDAY.name}`, item: birthdayUrl },
+      { name: title.replace(/ — Wishora$/, ''), item: url },
+    ],
+    h1: audienceHeading(a),
+    content: audienceContent(a),
+  });
+}
+
+// ---------------------------------------------------------------- Trang theo theme (o/cay-thong-noel-co-ten/…)
+const occasionOf = (p) => OCCASIONS.find((o) => o.id === p.occasion);
+
+/** Trang theo theme dưới dạng một "dịp" tối thiểu để dùng chung pagePath/ogPath/ogHtml. */
+export const themePage = (p) => ({ slug: p.slug, name: p.name, category: occasionOf(p).category, cover: p.cover });
+
+/** Nội dung tĩnh của trang theo theme: mở đầu, các bước, lời chúc đi kèm, hỏi đáp, link về trang dịp. */
+export function themePageContent(p) {
+  const o = occasionOf(p);
+  const steps = p.steps.map((t) => `\n              <li>${esc(t)}</li>`).join('');
+  const groups = p.groups.map((g) => `\n            <h3>${esc(g.title)}</h3>\n            ${list(g.wishes)}`).join('');
+  const faq = p.faq.map((f) => `\n            <h3>${esc(f.q)}</h3>\n            <p>${esc(f.a)}</p>`).join('');
+  return `<section class="prose occ-seo" data-occasion="${esc(o.id)}" aria-labelledby="occ-seo-title">
+            <h2 id="occ-seo-title">${esc(p.name)}: không cần code, gửi bằng một đường link</h2>
+            ${p.intro.map((t) => `<p>${esc(t)}</p>`).join('\n            ')}
+            <h2>Cách tạo ${esc(lowerFirst(p.name))}</h2>
+            <ol>${steps}
+            </ol>
+            <h2>Lời chúc gửi kèm ${esc(lowerFirst(p.name))}</h2>
+            <p>Chọn một mẫu để dùng ngay, sửa lại cho đúng giọng của bạn. Lời chúc hiện ngay dưới cây thông.</p>${groups}
+            <h2>Câu hỏi thường gặp</h2>${faq}
+            <p><a href="o/${esc(o.slug)}/">Xem thêm lời chúc ${esc(topicOf(o))}</a>. Cần gửi cho nhiều người? <a href="?page=bulk&amp;occasion=${esc(o.id)}" data-nav>Gửi hàng loạt</a>: viết một mẫu có {tên}, dán danh sách tên, nhận về mỗi người một liên kết riêng.</p>
+          </section>`;
+}
+
+/** Trang tĩnh theo theme: cùng app và cùng dịp, mở trang trần sẽ vào form của dịp với theme đã chọn sẵn (meta wishora-theme). */
+export function renderThemePage(template, p) {
+  const site = siteUrl(template);
+  const o = occasionOf(p);
+  const url = `${site}o/${p.slug}/`;
+  return buildPage(template, {
+    occasionId: o.id,
+    theme: p.theme,
+    seoTitle: p.seoTitle,
+    seoDesc: p.seoDescription,
+    ogTitle: `${p.name} — Wishora`,
+    ogDesc: p.ogDescription,
+    url,
+    image: `${site}${ogPath(themePage(p))}`,
+    imageAlt: `${p.name} — thiệp chúc mừng Wishora`,
+    crumbs: [
+      { name: `Thiệp ${o.name}`, item: `${site}o/${o.slug}/` },
+      { name: p.name, item: url },
+    ],
+    h1: p.h1,
+    content: themePageContent(p),
+  });
 }
 
 // ---------------------------------------------------------------- Link tĩnh tới dịp sắp đến (trang chủ)
@@ -163,18 +301,23 @@ export function injectUpcomingLinks(template, items) {
 // ---------------------------------------------------------------- Liên kết tới mọi trang dịp (chân trang của index.html)
 const LINKS_RE = /(<!-- occasion-links:start[^>]*-->)[\s\S]*?(\n[ \t]*<!-- occasion-links:end -->)/;
 
-/** Danh sách link tĩnh tới o/<dịp>/ theo danh mục, để Google tìm thấy và truyền liên kết nội bộ cho từng trang dịp. */
+/**
+ * Danh sách link tĩnh tới o/<dịp>/ theo danh mục, để Google tìm thấy và truyền liên kết nội bộ cho từng trang dịp.
+ * Nhóm "Sinh nhật theo người nhận" (trang o/sinh-nhat-me/…) đứng ngay sau nhóm Sinh nhật; trang theo theme đứng ngay sau dịp của nó.
+ */
 export function occasionLinks(list) {
-  return Object.entries(CATEGORIES)
-    .map(([cat, label]) => [label, list.filter((o) => o.category === cat)])
-    .filter(([, items]) => items.length)
-    .map(
-      ([label, items]) =>
-        `          <div class="fl-group">\n            <p class="fl-cat">${esc(label)}</p>\n            <ul>\n${items
-          .map((o) => `              <li><a href="o/${esc(o.slug)}/">${esc(o.name)}</a></li>`)
-          .join('\n')}\n            </ul>\n          </div>`,
-    )
-    .join('\n');
+  const group = (label, items) =>
+    `          <div class="fl-group">\n            <p class="fl-cat">${esc(label)}</p>\n            <ul>\n${items
+      .map(([slug, name]) => `              <li><a href="o/${esc(slug)}/">${esc(name)}</a></li>`)
+      .join('\n')}\n            </ul>\n          </div>`;
+  const groups = Object.entries(CATEGORIES)
+    .map(([cat, label]) => [cat, label, list.filter((o) => o.category === cat)])
+    .filter(([, , items]) => items.length)
+    .flatMap(([cat, label, items]) => {
+      const g = group(label, items.flatMap((o) => [[o.slug, o.name], ...THEME_PAGES.filter((p) => p.occasion === o.id).map((p) => [p.slug, p.name])]));
+      return cat === 'birthday' ? [g, group('Sinh nhật theo người nhận', BIRTHDAY_AUDIENCES.map((a) => [a.slug, a.name]))] : [g];
+    });
+  return groups.join('\n');
 }
 
 /** Ghi lại vùng occasion-links trong index.html (giữ nguyên phần còn lại). */
@@ -186,7 +329,7 @@ export function injectOccasionLinks(template, list) {
 // ---------------------------------------------------------------- sitemap.xml + robots.txt
 export function sitemapXml(template, list) {
   const site = siteUrl(template);
-  const urls = [site, ...list.map((o) => `${site}o/${o.slug}/`)];
+  const urls = [site, ...[...list, ...BIRTHDAY_AUDIENCES, ...THEME_PAGES].map((o) => `${site}o/${o.slug}/`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n')}
@@ -203,10 +346,19 @@ Sitemap: ${siteUrl(template)}sitemap.xml
 
 const LOGO = `<svg viewBox="0 0 32 32" width="56" height="56"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b8f"/><stop offset=".55" stop-color="#d62f5c"/><stop offset="1" stop-color="#8b2fc9"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#g)"/><path d="M7 12.5l4.4 11 4.6-9.2 4.6 9.2 4.4-11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 4.6c.5 2 1.1 2.6 3 3.1-1.9.5-2.5 1.1-3 3.1-.5-2-1.1-2.6-3-3.1 1.9-.5 2.5-1.1 3-3.1z" fill="#ffd166"/></svg>`;
 
-/** HTML 1200×630 của ảnh OG một dịp, dùng biến CSS của chính theme đại diện. `root` là đường dẫn file:// tới thư mục dự án. */
+/**
+ * HTML 1200×630 của ảnh OG một dịp, dùng biến CSS của chính theme đại diện. `root` là đường dẫn file:// tới thư mục dự án.
+ * Theme có `scene` (cây thông 3D…) thì vẽ luôn cảnh đó ở nửa trái, tên trên cảnh là `cover.name`: cần Chrome chạy với
+ * --allow-file-access-from-files để module js/ tải được qua file:// (build-pages.mjs đã bật).
+ */
 export function ogHtml(o, root) {
   const theme = getTheme(o.cover.theme);
   const [a = '', b = ''] = theme.decor ?? [];
+  const scene = theme.scene
+    ? `<div class="scene"></div>
+<script type="module">import { createTreeScene } from '${root}/js/tree-scene.js';
+createTreeScene(document.querySelector('.scene'), ${JSON.stringify({ ...theme.scene, name: o.cover.name ?? '' }).replace(/</g, '\\u003c')}).still();</script>`
+    : '';
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Cormorant+Garamond:wght@500;600&family=Dancing+Script:wght@600;700&family=Lora:wght@500;600&family=Pacifico&family=Playfair+Display:wght@600;700&family=Quicksand:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${root}/css/themes.css">
@@ -223,8 +375,13 @@ h1{font-family:var(--font-display);font-size:62px;line-height:1.12;margin:8px 0 
 .sub{font-size:30px;color:var(--ink-soft)}
 .brand{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:center;gap:14px;color:var(--ink-soft);font-size:26px}
 .brand b{font-size:34px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.has-scene{place-items:center end;padding:0 64px 70px 0}
+.has-scene .scene{position:absolute;left:24px;top:0;width:560px;height:600px}
+.has-scene .panel{width:560px;padding:34px 40px 38px}
+.has-scene .glyph{display:none}
+.has-scene h1{font-size:54px;text-wrap:balance}
 </style></head>
-<body data-theme="${esc(theme.id)}">
+<body data-theme="${esc(theme.id)}"${scene ? ' class="has-scene"' : ''}>${scene}
 <span class="art a1">${esc(a)}</span><span class="art a2">${esc(b)}</span>
 <div class="panel"><div class="glyph">${o.cover.image ? `<img src="${root}/${esc(o.cover.image)}" height="124">` : esc(o.cover.glyph)}</div><div class="cat">${esc(CATEGORIES[o.category])}</div><h1>${esc(o.name)}</h1><p class="sub">Một lời chúc dành cho bạn</p></div>
 <div class="brand">${LOGO}<b>Wishora</b><span>· Gửi lời thương, trao niềm vui</span></div>

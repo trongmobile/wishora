@@ -165,6 +165,9 @@ main:focus { outline: none; }
 .prose h2 { margin: var(--sp-5) 0 var(--sp-2); font-size: 1.35rem; }
 .prose h3 { margin: var(--sp-4) 0 4px; font-size: 1.02rem; }
 .prose p, .prose li { color: var(--c-muted); }
+.prose p + p { margin-top: var(--sp-3); }
+.prose ul:not(.wish-list):not(.aud-links) { padding-left: 1.2rem; }
+.prose ul:not(.wish-list):not(.aud-links) li + li { margin-top: var(--sp-2); }
 .prose a:not(.btn) { color: var(--c-accent-dark); }
 .prose ol { padding-left: 1.2rem; }
 .prose .prose-cta { margin-top: var(--sp-6); }
@@ -178,6 +181,9 @@ main:focus { outline: none; }
 .wish-list .btn { flex: none; white-space: nowrap; }
 
 /* ---------- Chân trang: link tới mọi trang dịp (vùng occasion-links của index.html) ---------- */
+.aud-links { list-style: none; padding: 0; margin: var(--sp-3) 0 var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.prose .aud-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--sp-4); border: 1.5px solid var(--c-line); border-radius: 999px; background: var(--c-surface); color: var(--c-ink); font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: border-color 0.18s, color 0.18s; }
+.prose .aud-links a:hover { border-color: var(--c-accent); color: var(--c-accent-dark); }
 .footer-links { max-width: 1160px; margin: 0 auto var(--sp-5); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--sp-4) var(--sp-5); text-align: left; }
 .fl-cat { font-weight: 700; color: var(--c-ink); margin-bottom: var(--sp-1); }
 .footer-links ul { list-style: none; padding: 0; margin: 0; }
@@ -313,3 +319,30 @@ body.dd-lock { overflow: hidden; }
 .dd-icon img { width: 78%; height: 78%; object-fit: contain; }
 .hv-chip i img { width: 24px; height: 24px; }
 @media (max-width: 560px) { .hero-cta { flex-wrap: nowrap; } .hero-cta .btn { flex: 1 1 auto; padding: 0 var(--sp-3); font-size: 0.92rem; white-space: nowrap; } }
+
+/* ---------- Gửi hàng loạt (?page=bulk) ---------- */
+.bulk-hint { margin-top: var(--sp-4); text-align: center; font-size: 0.92rem; color: var(--c-muted); }
+.bulk-hint a { color: var(--c-accent-dark); font-weight: 600; }
+.bulk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); }
+.bulk-tools small { color: var(--c-muted); font-size: 0.82rem; }
+.bulk-more { border: 1.5px solid var(--c-line); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
+.bulk-more > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.bulk-more[open] > summary { margin-bottom: var(--sp-3); }
+.bulk-more .field:last-of-type { margin-bottom: var(--sp-3); }
+.bulk-result { margin-top: var(--sp-6); padding: var(--sp-5); border-radius: var(--r-lg); background: linear-gradient(160deg, #fff0f4, #fff7e6); border: 1.5px solid #ffd0dc; scroll-margin-top: 84px; }
+.bulk-result h2 { font-size: 1.3rem; }
+.bulk-notes { margin: var(--sp-3) 0 0; padding-left: 1.2rem; color: #8a5a00; font-size: 0.92rem; }
+.bulk-notes[hidden] { display: none; }
+.bulk-list { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); max-height: 70vh; overflow-y: auto; overscroll-behavior: contain; }
+.bulk-row { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); }
+.bulk-row.is-error { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); border-color: #f0b4b8; background: #fff6f6; }
+.bulk-name { min-height: 40px; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; color: var(--c-ink); cursor: pointer; overflow-wrap: anywhere; }
+.bulk-name:hover { color: var(--c-accent-dark); text-decoration: underline; }
+.bulk-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--c-muted); font-size: 0.82rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bulk-error { color: #b3202a; font-size: 0.9rem; }
+.bulk-row-actions { display: flex; gap: var(--sp-2); }
+@media (max-width: 700px) {
+  .bulk-row, .bulk-row.is-error { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .bulk-row-actions .btn { flex: 1 1 0; }
+  .bulk-result { padding: var(--sp-4); }
+}

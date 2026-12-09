@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { OCCASIONS } from '../js/data/occasions.js';
-import { renderPage, pagePath, ogPath, siteUrl, injectOccasionLinks, injectUpcomingLinks, upcomingLinks, sitemapXml, robotsTxt, wishPhrase, seoTitle } from '../tools/pages-lib.mjs';
+import { renderPage, renderAudiencePage, audiencePage, themePage, audienceLinks, pagePath, ogPath, siteUrl, injectOccasionLinks, injectUpcomingLinks, upcomingLinks, sitemapXml, robotsTxt, wishPhrase, seoTitle } from '../tools/pages-lib.mjs';
+import { BIRTHDAY_AUDIENCES, audienceWishes, audienceHeading } from '../js/data/birthday-audiences.js';
+import { THEME_PAGES } from '../js/data/theme-pages.js';
 import { upcoming } from '../js/occasion-engine.js';
 import { shareBase, buildCardUrl, parseCardUrl } from '../js/url-state.js';
 
@@ -17,8 +19,16 @@ test('mỗi dịp có trang tĩnh khớp index.html hiện tại (chạy `npm ru
   }
 });
 
+test('mỗi trang sinh nhật theo người nhận có trang tĩnh khớp index.html hiện tại (chạy `npm run build:pages` nếu đỏ)', () => {
+  for (const a of BIRTHDAY_AUDIENCES) {
+    const page = audiencePage(a);
+    assert.ok(existsSync(new URL(`../${pagePath(page)}`, import.meta.url)), `thiếu ${pagePath(page)}`);
+    assert.equal(read(pagePath(page)), renderAudiencePage(template, a), `${pagePath(page)} đã cũ`);
+  }
+});
+
 test('mỗi dịp có ảnh OG 1200×630 riêng', () => {
-  for (const o of enabled) {
+  for (const o of [...enabled, ...BIRTHDAY_AUDIENCES.map(audiencePage), ...THEME_PAGES.map(themePage)]) {
     const f = new URL(`../${ogPath(o)}`, import.meta.url);
     assert.ok(existsSync(f) && statSync(f).size > 5000, `thiếu ${ogPath(o)}`);
     const buf = readFileSync(f);
@@ -57,9 +67,43 @@ test('trang theo dịp có sẵn nội dung của dịp trong HTML (không cần
   assert.match(seoTitle(byId('tet')), /^\d+ lời chúc Tết 2027 Đinh Mùi hay \+ thiệp Tết online — Wishora$/);
 });
 
+test('trang sinh nhật theo người nhận: metadata, nội dung tĩnh và form chọn sẵn đúng người nhận', () => {
+  const site = siteUrl(template);
+  for (const a of BIRTHDAY_AUDIENCES) {
+    const html = read(`o/${a.slug}/index.html`);
+    const url = `${site}o/${a.slug}/`;
+    assert.ok(html.includes(`<title>${a.seoTitle}</title>`), `${a.slug}: title`);
+    assert.ok(html.includes(`name="description"\n      content="${a.seoDescription}"`) || html.includes(a.seoDescription), `${a.slug}: description`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}" />`), `${a.slug}: canonical trỏ về chính nó`);
+    assert.ok(html.includes(`content="${site}assets/og/${a.slug}.png"`), `${a.slug}: ảnh OG riêng`);
+    assert.ok(html.includes('<meta name="wishora-occasion" content="birthday" />'), a.slug);
+    assert.ok(html.includes(`<meta name="wishora-recipient" content="${a.relation}" />`), a.slug);
+    assert.ok(html.includes(`<h1 id="create-title" tabindex="-1">${audienceHeading(a)}</h1>`), `${a.slug}: H1`);
+    assert.ok(html.includes('<div data-page="create">') && html.includes('<div data-page="home" hidden>'), `${a.slug}: HTML ban đầu là form tạo thiệp`);
+    assert.ok(html.includes(`data-occasion="birthday" data-recipient="${a.relation}"`), a.slug);
+    for (const w of audienceWishes(a)) assert.ok(html.includes(w.replace(/&/g, '&amp;').replace(/"/g, '&quot;')), `${a.slug}: thiếu lời chúc trong HTML`);
+    for (const g of a.groups) assert.ok(html.includes(`<h3>${g.title}</h3>`), `${a.slug}: thiếu nhóm ${g.title}`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.deepEqual(ld.itemListElement.map((x) => x.item), [site, `${site}o/birthday/`, url], `${a.slug}: breadcrumb 3 cấp`);
+    // Link nội bộ: tới 9 trang còn lại, không tự trỏ về mình.
+    assert.equal([...html.matchAll(/class="aud-links"[\s\S]*?<\/ul>/g)][0][0].match(/<li><a href="o\/sinh-nhat-/g).length, BIRTHDAY_AUDIENCES.length - 1);
+    assert.ok(!audienceLinks(a.slug).includes(`o/${a.slug}/`));
+  }
+  // Nội dung các trang phải khác nhau, không chỉ đổi tên đối tượng: không có lời chúc nào xuất hiện ở hai trang.
+  const bodies = BIRTHDAY_AUDIENCES.map((a) => new Set(audienceWishes(a)));
+  for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) assert.ok([...bodies[i]].every((w) => !bodies[j].has(w)), `${i}/${j} có lời chúc trùng`);
+  // Trang sinh nhật chung trỏ tới cả 10 trang theo người nhận.
+  const generic = read('o/birthday/index.html');
+  for (const a of BIRTHDAY_AUDIENCES) assert.ok(generic.includes(`<a href="o/${a.slug}/">${a.name}</a>`), `o/birthday/ thiếu link tới ${a.slug}`);
+});
+
 test('index.html: link tới mọi trang dịp, sitemap.xml và robots.txt khớp dữ liệu (chạy `npm run build:pages` nếu đỏ)', () => {
   assert.equal(template, injectOccasionLinks(template, enabled), 'vùng occasion-links của index.html đã cũ');
   for (const o of enabled) assert.ok(template.includes(`<a href="o/${o.slug}/">`), o.id);
+  for (const a of BIRTHDAY_AUDIENCES) {
+    assert.ok(template.includes(`<a href="o/${a.slug}/">${a.name}</a>`), `chân trang thiếu link tới ${a.slug}`);
+    assert.ok(read('sitemap.xml').includes(`<loc>${siteUrl(template)}o/${a.slug}/</loc>`), `sitemap thiếu ${a.slug}`);
+  }
   assert.equal(read('sitemap.xml'), sitemapXml(template, enabled));
   assert.equal(read('robots.txt'), robotsTxt(template));
 });
@@ -103,7 +147,7 @@ test('link chia sẻ trỏ vào trang của dịp và vẫn đọc lại đượ
 });
 
 test('không còn trang/ảnh OG của dịp đã xóa', () => {
-  const slugs = new Set(enabled.map((o) => o.slug));
+  const slugs = new Set([...enabled, ...BIRTHDAY_AUDIENCES, ...THEME_PAGES].map((o) => o.slug));
   for (const d of readdirSync(new URL('../o/', import.meta.url))) assert.ok(slugs.has(d), `o/${d} thừa`);
   for (const f of readdirSync(new URL('../assets/og/', import.meta.url))) {
     if (f !== 'og-image.png') assert.ok(slugs.has(f.replace(/\.png$/, '')), `assets/og/${f} thừa`);

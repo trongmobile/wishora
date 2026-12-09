@@ -7,6 +7,7 @@
  *   'rule'  → dateConfig { byCountry: { VN: { month, weekday, nth }, ... } } — weekday 0 = Chủ nhật
  *   'none'  → dịp không có lịch cố định (không countdown)
  * region : mảng gồm 'VN' và/hoặc 'international'
+ * reply  : (tùy chọn) id dịp dùng cho nút "Gửi thiệp đáp lại" ở cuối thiệp; bỏ trống = đáp lại bằng chính dịp này (xem js/reply.js)
  * cover  : { glyph, theme, image? } — minh họa thẻ dịp: ký tự lớn trên nền theme, hoặc ảnh SVG riêng trong assets/illustrations/ (nếu có `image`)
  */
 import { MESSAGES } from './messages.js';
@@ -53,6 +54,7 @@ const make = (o) => ({
   openLabel: 'Mở thiệp',
   signoff: 'Gửi với tất cả yêu thương',
   couplet: null,
+  reply: null,
   music: false,
   featured: false,
   enabled: true,
@@ -65,6 +67,7 @@ export const OCCASIONS = [
   // ---------- Sinh nhật ----------
   make({
     id: 'birthday', name: 'Sinh nhật', category: 'birthday', ...none, region: ['VN', 'international'],
+    reply: 'thank-you',
     description: 'Mở quà, bánh sinh nhật, confetti — thiệp sinh nhật cá nhân hóa.',
     headline: 'Happy Birthday', introTitle: 'A Special Surprise For You', openLabel: 'Mở món quà', signoff: 'Made with love ❤️',
     tone: 'festive', music: true, featured: true, keywords: ['birthday', 'wishora', 'sinh nhat', 'tuoi moi'],
@@ -146,6 +149,7 @@ export const OCCASIONS = [
   // ---------- Gia đình ----------
   make({
     id: 'mothers-day', name: 'Ngày của Mẹ', category: 'family', region: ['VN', 'international'],
+    reply: 'thank-you',
     dateType: 'rule', dateConfig: { byCountry: { VN: nth(5, 0, 2), US: nth(5, 0, 2), CA: nth(5, 0, 2), AU: nth(5, 0, 2) } },
     description: 'Lời cảm ơn dành cho mẹ — Chủ nhật thứ hai của tháng 5 (có thể đổi quốc gia).',
     headline: 'Ngày Của Mẹ', introTitle: 'Gửi Mẹ Yêu', tone: 'warm', keywords: ['ngay cua me', 'me', 'mother'],
@@ -154,6 +158,7 @@ export const OCCASIONS = [
   }),
   make({
     id: 'fathers-day', name: 'Ngày của Cha', category: 'family', region: ['VN', 'international'],
+    reply: 'thank-you',
     dateType: 'rule', dateConfig: { byCountry: { VN: nth(6, 0, 3), US: nth(6, 0, 3), CA: nth(6, 0, 3), AU: nth(9, 0, 1) } },
     description: 'Lời cảm ơn dành cho ba — Chủ nhật thứ ba của tháng 6 (Úc: Chủ nhật đầu tháng 9).',
     headline: 'Ngày Của Cha', introTitle: 'Gửi Ba Yêu', tone: 'warm', keywords: ['ngay cua cha', 'ba', 'bo', 'father'],
@@ -169,6 +174,7 @@ export const OCCASIONS = [
   }),
   make({
     id: 'children-day-01-06', name: 'Quốc tế Thiếu nhi 1/6', category: 'family', ...fixed(6, 1), region: ['VN', 'international'],
+    reply: 'thank-you',
     description: 'Gửi những lời chúc vui tươi cho các bé nhân ngày 1/6.',
     headline: 'Ngày Quốc Tế Thiếu Nhi', introTitle: 'Quà Cho Bé Yêu', openLabel: 'Mở món quà', tone: 'festive',
     keywords: ['thieu nhi', '1/6', 'tre em', 'be'],
@@ -221,6 +227,7 @@ export const OCCASIONS = [
   // ---------- Ngày lễ Việt Nam ----------
   make({
     id: 'teachers-day-20-11', name: 'Ngày Nhà giáo Việt Nam 20/11', category: 'vietnamese', ...fixed(11, 20),
+    reply: 'thank-you',
     description: 'Gửi lời tri ân đến thầy cô, giảng viên và những người làm nghề giáo.',
     headline: 'Tri Ân Thầy Cô', introTitle: 'Gửi Người Lái Đò', signoff: SOLEMN_SIGNOFF, tone: 'solemn', featured: true,
     keywords: ['nha giao', '20/11', 'thay co', 'giao vien', 'giang vien'],
@@ -232,6 +239,7 @@ export const OCCASIONS = [
   }),
   make({
     id: 'doctors-day-27-02', name: 'Ngày Thầy thuốc Việt Nam 27/2', category: 'vietnamese', ...fixed(2, 27),
+    reply: 'thank-you',
     description: 'Cảm ơn những người thầy thuốc tận tâm vì sức khỏe cộng đồng.',
     headline: 'Ngày Thầy Thuốc Việt Nam', introTitle: 'Cảm Ơn Người Thầy Thuốc', signoff: SOLEMN_SIGNOFF, tone: 'solemn',
     keywords: ['thay thuoc', '27/2', 'bac si', 'y te'],
@@ -257,7 +265,7 @@ export const OCCASIONS = [
     description: 'Tuyết rơi, cây thông và ánh đèn Noel — lời chúc Giáng sinh an lành.',
     headline: 'Merry Christmas', introTitle: 'Giáng Sinh An Lành', openLabel: 'Mở món quà', signoff: 'Merry Christmas 🎄', tone: 'festive', featured: true,
     keywords: ['giang sinh', 'noel', 'christmas', '25/12'],
-    themeIds: ['christmas-wonderland', 'snowy-night', 'colorful-celebration'], suggestedRecipients: ['family', 'lover', 'friend', 'colleague'],
+    themeIds: ['starlight-tree', 'christmas-wonderland', 'snowy-night', 'colorful-celebration'], suggestedRecipients: ['family', 'lover', 'friend', 'colleague'],
     cover: { glyph: '🎄', theme: 'christmas-wonderland' },
   }),
   make({
@@ -295,6 +303,7 @@ export const OCCASIONS = [
       id, name, description, headline, themeIds, suggestedRecipients, keywords, category: 'custom', ...none,
       region: ['VN', 'international'], cover: { glyph, theme: themeIds[0] },
       featured: id === 'thank-you' || id === 'graduation',
+      reply: ['graduation', 'promotion', 'grand-opening', 'housewarming', 'newborn', 'success', 'get-well', 'good-luck', 'apology'].includes(id) ? 'thank-you' : null,
     }),
   ),
 ];

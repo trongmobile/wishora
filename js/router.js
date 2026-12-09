@@ -2,7 +2,7 @@
  * Router tối giản dựa trên query string (?page=...), phù hợp static hosting: không cần rewrite.
  * Thiệp được chia sẻ (có tham số type/name/message/theme... mà không có ?page=) do app.js xử lý trước.
  */
-export const PAGES = Object.freeze(['home', 'occasions', 'collections', 'guide', 'create']);
+export const PAGES = Object.freeze(['home', 'occasions', 'collections', 'guide', 'create', 'bulk']);
 
 /** Đọc route từ query string. Page lạ → 'home'. */
 export function parseRoute(search = location.search) {

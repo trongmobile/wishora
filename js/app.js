@@ -2,6 +2,7 @@
 import { parseCardUrl, hasCardParams } from './url-state.js';
 import { mountCard } from './greeting.js';
 import { initCreator } from './creator.js';
+import { initBulk } from './bulk.js';
 import { initRouter, routeHref, navigate } from './router.js';
 import { renderHome, renderOccasions, renderCollections } from './pages.js';
 import { getOccasion } from './occasion-engine.js';
@@ -15,8 +16,9 @@ const TITLES = {
   collections: 'Bộ sưu tập thiệp — Wishora',
   guide: 'Hướng dẫn — Wishora',
   create: 'Tạo thiệp — Wishora',
+  bulk: 'Gửi thiệp hàng loạt cho nhiều người — Wishora',
 };
-const HEADINGS = { home: null, occasions: '#occasions-title', collections: '#collections-title', guide: '#guide-title', create: '#create-title' };
+const HEADINGS = { home: null, occasions: '#occasions-title', collections: '#collections-title', guide: '#guide-title', create: '#create-title', bulk: '#bulk-title' };
 
 function showAlert(text) {
   $('#url-alert-text').textContent = text;
@@ -37,9 +39,11 @@ if (card.kind === 'card') {
 
   // Trang tĩnh theo dịp (/o/<dịp>/) mở trần, không kèm thiệp → vào thẳng form tạo thiệp của dịp đó.
   const landing = document.querySelector('meta[name="wishora-occasion"]')?.content;
+  const landingRecipient = document.querySelector('meta[name="wishora-recipient"]')?.content; // trang sinh nhật theo người nhận
+  const landingTheme = document.querySelector('meta[name="wishora-theme"]')?.content; // trang theo theme (cây thông Noel có tên…)
   const landingTitle = document.title; // tiêu đề SEO của trang tĩnh, Google đọc sau khi chạy JS nên không được ghi đè
   if (landing && !location.search && notice === '') {
-    history.replaceState(null, '', new URL(routeHref('create', { occasion: landing }), document.baseURI));
+    history.replaceState(null, '', new URL(routeHref('create', { occasion: landing, theme: landingTheme, recipient: landingRecipient }), document.baseURI));
   }
   const pageTitle = (page, params) => {
     if (page !== 'create') return TITLES[page];
@@ -50,6 +54,7 @@ if (card.kind === 'card') {
   };
 
   const creator = initCreator();
+  let bulk = null; // dựng khi mở trang gửi hàng loạt lần đầu
   const navToggle = $('#nav-toggle');
   const nav = $('#site-nav');
   const setNav = (open) => {
@@ -75,7 +80,17 @@ if (card.kind === 'card') {
     if (page === 'home') renderHome();
     if (page === 'occasions') renderOccasions(params);
     if (page === 'collections') renderCollections();
-    if (page === 'create') creator.enter(params.get('occasion'), params.get('theme'));
+    if (page === 'bulk') {
+      bulk ??= initBulk();
+      bulk.enter(params.get('occasion'));
+    }
+    if (page === 'create') {
+      creator.enter(params.get('occasion'), params.get('theme'), {
+        to: params.get('to') ?? '',
+        from: params.get('from') ?? '',
+        recipient: params.get('recipient') ?? '',
+      });
+    }
 
     if (notice) {
       showAlert(notice);

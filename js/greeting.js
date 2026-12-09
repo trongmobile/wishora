@@ -9,6 +9,8 @@ import * as music from './music.js';
 import * as sfx from './sfx.js';
 import { ambientFragment, confettiFragment } from './fx.js';
 import { track } from './analytics.js';
+import { replyAction } from './reply.js';
+import { createTreeScene } from './tree-scene.js';
 
 const OPEN_MS = 900;
 const MAX_CONFETTI = 140;
@@ -47,12 +49,13 @@ function buildEnvelope(seal = '♥') {
 
 /**
  * @param {HTMLElement} host
- * @param {{name:string,message:string,theme:string,occasion?:string,title?:string}} data
+ * @param {{name:string,message:string,theme:string,occasion?:string,title?:string,from?:string}} data
  * @param {{animations?:boolean, sound?:boolean, autofocus?:boolean, setTitle?:boolean, onClose?:Function}} opts
  * sound: bật hiệu ứng âm thanh (mặc định true). Âm thanh chỉ phát sau thao tác của người dùng.
+ * hideMakeOwn: ẩn khối "Gửi thiệp đáp lại" ở cuối thiệp (xem trước trong form tạo thiệp).
  */
 export function mountCard(host, data, opts = {}) {
-  let current = { name: '', message: '', theme: '', occasion: 'birthday', title: '' };
+  let current = { name: '', message: '', theme: '', occasion: 'birthday', title: '', from: '' };
   let animOn = opts.animations ?? !reduceMotion();
   let soundOn = opts.sound ?? true;
   let phase = 'intro'; // intro | opening | reveal
@@ -87,6 +90,10 @@ export function mountCard(host, data, opts = {}) {
   intro.append(introObj, introFor, introTitle, btnOpen);
 
   const reveal = h('section', 'reveal');
+  // Cảnh canvas của theme (cây thông 3D có tên…): chỉ hiện khi theme có `scene`.
+  const sceneHost = h('div', 'scene');
+  sceneHost.hidden = true;
+  let scene = null;
   const panel = h('div', 'panel');
   const hb = h('p', 'hb step', 'Happy Birthday');
   const coupletL = h('div', 'couplet couplet-l');
@@ -98,13 +105,25 @@ export function mountCard(host, data, opts = {}) {
   divider.setAttribute('aria-hidden', 'true');
   divider.append(h('span'));
   const wish = h('p', 'wish step');
+  const fromLine = h('p', 'from step');
   const made = h('p', 'made step', 'Made with love ❤️');
-  [hb, recipient, divider, wish, made].forEach((el, i) => el.style.setProperty('--i', i));
-  panel.append(hb, recipient, divider, wish, made);
-  const makeOwn = h('a', 'make-own', 'Tạo thiệp cho người thân của bạn');
+  panel.append(hb, recipient, divider, wish, fromLine, made);
+
+  // Cuối thiệp: nút đáp lại nổi bật (người nhận vừa thấy sản phẩm chạy nên đây là lúc dễ bấm nhất) + lối đi phụ.
+  const replyBtn = h('a', 'reply-card');
+  replyBtn.href = '?page=create';
+  const replyIcon = h('span', 'reply-ico', '💌');
+  replyIcon.setAttribute('aria-hidden', 'true');
+  const replyLabel = h('span', 'reply-label', 'Gửi thiệp đáp lại');
+  replyBtn.append(replyIcon, replyLabel);
+  const makeOwn = h('a', 'make-own', 'Hoặc tạo thiệp cho người khác');
   makeOwn.href = '?page=create';
-  if (opts.hideMakeOwn) makeOwn.hidden = true;
-  reveal.append(panel, makeOwn);
+  const cta = h('div', 'reply-cta step');
+  cta.append(replyBtn, makeOwn);
+  if (opts.hideMakeOwn) cta.hidden = true;
+  reveal.append(sceneHost, panel, cta);
+  // Hiện lần lượt theo thứ tự trên màn hình; khối đáp lại hiện sau cùng để không cướp mất lời chúc.
+  [hb, recipient, divider, wish, fromLine, made, cta].forEach((el, i) => el.style.setProperty('--i', i));
 
   const controls = h('div', 'controls');
   const mkBtn = (cls, icon, label) => {
@@ -140,12 +159,29 @@ export function mountCard(host, data, opts = {}) {
     confettiLayer.append(confettiFragment(cfg, Math.max(0, Math.min(n, room))));
   }
 
+  /** Gắn/tháo cảnh canvas theo theme hiện tại (dựng lại khi đổi sang theme khác cũng có cảnh). */
+  function syncScene(theme) {
+    scene?.destroy();
+    scene = null;
+    sceneHost.hidden = !theme.scene;
+    stage.dataset.scene = theme.scene?.kind ?? '';
+    if (theme.scene?.kind === 'tree') scene = createTreeScene(sceneHost, { ...theme.scene, name: current.name?.trim() ?? '' });
+  }
+
+  /** Cảnh chạy khi đang ở màn hình chúc mừng: có hiệu ứng thì chạy từ đầu, tắt hiệu ứng thì một khung hình tĩnh. */
+  function runScene() {
+    if (!scene) return;
+    if (animOn) scene.play();
+    else scene.still();
+  }
+
   function playReveal() {
     reveal.classList.remove('play');
     void reveal.offsetWidth; // khởi động lại animation
     reveal.classList.add('play');
     reveal.scrollTop = 0;
     confettiLayer.replaceChildren();
+    runScene();
     if (soundOn) sfx.playReveal(toneOf());
     burst(60);
     later(() => burst(36), 800);
@@ -160,6 +196,7 @@ export function mountCard(host, data, opts = {}) {
 
   function showIntro() {
     clearTimers();
+    scene?.stop();
     confettiLayer.replaceChildren();
     reveal.classList.remove('play');
     setPhase('intro');
@@ -198,6 +235,7 @@ export function mountCard(host, data, opts = {}) {
     syncControls();
     opts.onAnimationsChange?.(on);
     if (on && phase === 'reveal') playReveal();
+    if (!on && phase === 'reveal') runScene();
     if (!on && phase === 'opening') showReveal();
   }
 
@@ -238,6 +276,9 @@ export function mountCard(host, data, opts = {}) {
     recipient.classList.toggle('is-placeholder', !name);
     wish.textContent = msg?.trim() ? msg : 'Lời chúc của bạn sẽ hiện ở đây…';
     wish.classList.toggle('is-placeholder', !msg?.trim());
+    const sender = current.from?.trim();
+    fromLine.textContent = sender ? `Từ ${sender}` : '';
+    fromLine.hidden = !sender;
     introFor.textContent = name ? `Dành cho ${name}` : 'Dành cho người đặc biệt';
     introTitle.textContent = occ.introTitle;
     btnOpen.textContent = occ.openLabel;
@@ -245,6 +286,7 @@ export function mountCard(host, data, opts = {}) {
     stage.dataset.kind = isBirthday ? 'birthday' : 'greeting';
     stage.dataset.tone = occ.tone;
     btnMusic.hidden = !occ.music;
+    scene?.setName(name ?? '');
 
     const couplet = occ.couplet;
     coupletL.textContent = couplet?.[0] ?? '';
@@ -260,10 +302,16 @@ export function mountCard(host, data, opts = {}) {
       stage.style.setProperty('--art-2', quote(b ?? ''));
       stage.style.setProperty('--panel-glyph', quote(glyph ?? ''));
       introObj.replaceChildren(theme.intro === 'gift' ? buildGift() : buildEnvelope(theme.seal));
+      if (current.theme !== prev.theme) syncScene(theme);
       renderAmbient();
       if (phase === 'reveal') playReveal();
     }
     if (opts.setTitle && name) document.title = isBirthday ? `Happy Birthday ${name} 🎂` : `${headline} — ${name}`;
+    // Đáp lại: người gửi thành người nhận, người nhận thành người gửi (dịp một chiều như sinh nhật thì đáp bằng lời cảm ơn).
+    const reply = replyAction(occ, { name, from: sender });
+    replyBtn.href = reply.href;
+    replyLabel.textContent = reply.label;
+    replyBtn.dataset.occasion = reply.occasionId;
     makeOwn.href = `?page=create&occasion=${encodeURIComponent(occ.id)}`;
     makeOwn.dataset.occasion = occ.id;
   }
@@ -274,6 +322,7 @@ export function mountCard(host, data, opts = {}) {
   btnAnim.addEventListener('click', () => setAnimations(!animOn));
   btnSound.addEventListener('click', () => setSound(!soundOn));
   btnMusic.addEventListener('click', music.toggle);
+  replyBtn.addEventListener('click', () => track('reply-card', replyBtn.dataset.occasion));
   makeOwn.addEventListener('click', () => track('make-own', makeOwn.dataset.occasion));
   const unsubscribe = music.subscribe(syncControls);
 
@@ -296,6 +345,7 @@ export function mountCard(host, data, opts = {}) {
     },
     destroy() {
       clearTimers();
+      scene?.destroy();
       unsubscribe();
       host.replaceChildren();
     },

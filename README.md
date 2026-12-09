@@ -10,7 +10,11 @@
 - **Tạo thiệp**: chọn dịp → nhập người nhận → chọn mối quan hệ để nhận lời chúc gợi ý (sửa tự do) → tiêu đề tùy chọn → theme tương thích → live preview (điện thoại/máy tính, toàn màn hình) → tạo link, sao chép, chia sẻ.
 - **Hiệu ứng âm thanh** (`js/sfx.js`, Web Audio, không cần file): tiếng mở hộp quà/phong bì, rồi tiếng khi lời chúc hiện ra — mỗi tông có âm riêng (vui: chuông lấp lánh + pháo giấy; ấm áp: chuông nhẹ; lãng mạn: hạc cầm; trang trọng: chuông trầm, không pháo). Người gửi bật/tắt trong form (`effects=mute` trong link), người nhận có nút "Âm thanh" để tắt; chỉ phát sau khi người nhận bấm mở/phát lại (không tự phát). Live preview không phát tiếng, nghe thử bằng "Xem trước thiệp".
 - **Dropdown tự dựng** (`js/dropdown.js`): các ô chọn (Dịp chúc mừng, Tháng, Khu vực, Quốc gia) thay `<select>` gốc bằng danh sách có biểu tượng, dòng phụ (ngày/đếm ngược) và radio chọn; desktop là popover có ô tìm kiếm (không dấu cũng được), điện thoại là bottom-sheet. `<select>` gốc vẫn nằm ẩn trong DOM nên `.value`/`change` hoạt động như cũ. Bàn phím: ↑ ↓ Home End Enter Esc. Dùng cho select mới: `enhanceSelect(select)`; tuỳ chọn có `data-icon`, `data-theme`, `data-sub` sẽ hiện tương ứng.
-- **Xuất video MP4 khổ điện thoại** (`js/video-export.js`): nút "Xuất video MP4 (điện thoại)" trong form tạo thiệp tạo video H.264 720×1280 (30 khung/giây, ~6 giây, ~1–2 MB) ngay trên trình duyệt, rồi tải về hoặc gửi bằng Web Share (có trên điện thoại). Video được **vẽ lại trên canvas** từ cấu hình theme/dịp (nền, khung chữ, font, hạt trang trí, confetti, câu chữ hiện lần lượt, ký tự trang trí; dịp trang trọng không confetti) — giống thiệp về màu/bố cục/kiểu chữ nhưng **không phải bản quay màn hình**: không có hộp quà/phong bì mở, hiệu ứng mờ kính và âm thanh. Mã hóa bằng WebCodecs (`VideoEncoder`, có trên Chrome/Edge 94+, Safari 16.4+, Firefox 130+) và đóng gói MP4 bằng [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT, đã đặt sẵn trong `js/vendor/`, không cần CDN). Trình duyệt không có WebCodecs sẽ báo "chưa hỗ trợ tạo video".
+- **Xuất video MP4 khổ điện thoại** (`js/video-export.js`): nút "Xuất video MP4 (điện thoại)" trong form tạo thiệp tạo video H.264 720×1280 (30 khung/giây, ~6 giây, ~1–2 MB; theme cây thông Noel ~9 giây, ~3 MB) ngay trên trình duyệt, rồi tải về hoặc gửi bằng Web Share (có trên điện thoại). Video được **vẽ lại trên canvas** từ cấu hình theme/dịp (nền, khung chữ, font, hạt trang trí, confetti, câu chữ hiện lần lượt, ký tự trang trí; dịp trang trọng không confetti) — giống thiệp về màu/bố cục/kiểu chữ nhưng **không phải bản quay màn hình**: không có hộp quà/phong bì mở, hiệu ứng mờ kính và âm thanh. Mã hóa bằng WebCodecs (`VideoEncoder`, có trên Chrome/Edge 94+, Safari 16.4+, Firefox 130+) và đóng gói MP4 bằng [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT, đã đặt sẵn trong `js/vendor/`, không cần CDN). Trình duyệt không có WebCodecs sẽ báo "chưa hỗ trợ tạo video".
+- **Biến người nhận thành người gửi** (`js/reply.js`): cuối màn hình mở thiệp là nút lớn "Gửi thiệp đáp lại cho <người gửi>", dùng màu nút của theme nên nổi bật mà vẫn hợp thiệp, hiện sau cùng sau lời chúc. Nút mở trang tạo thiệp cùng dịp, điền sẵn tên người gửi vào ô người nhận và tên người nhận cũ vào ô người gửi, nên thiệp đáp lại cũng mang nút "Gửi thiệp đáp lại" và vòng lan truyền không đứt. Dịp chỉ đi một chiều (sinh nhật, Ngày của Mẹ/Cha, 20/11, 27/2, 1/6, tốt nghiệp, thăng chức, khai trương, tân gia, em bé, thành công, mau khỏe, may mắn, xin lỗi) đáp lại bằng lời cảm ơn ("Gửi lời cảm ơn đáp lại…"); muốn đổi dịp nào về "cùng dịp" thì xóa khai báo `reply` của dịp đó trong `occasions.js`. Dưới nút có lối đi phụ "Hoặc tạo thiệp cho người khác". Tên người gửi do người tạo điền ở ô **Người gửi** (tùy chọn, tên bạn hoặc cửa hàng; trình duyệt nhớ cho lần sau), hiện cuối thiệp dạng "Từ …". Không có người gửi thì nút vẫn có, chỉ không điền sẵn người nhận.
+- **Gửi hàng loạt** (`?page=bulk`, `js/bulk.js` + `js/bulk-lib.js`): cho shop, sales, HR phải chúc hàng chục đến hàng trăm người. Ba bước: chọn dịp và viết mẫu lời chúc có `{tên}` (cũng nhận `{Tên}`, `{ten}`), dán danh sách tên (mỗi dòng một người; dán từ Excel/Google Sheets lấy cột đầu; bỏ gạch đầu dòng và số thứ tự), rồi nhận danh sách liên kết riêng từng người. Kết quả giữ nguyên thứ tự dòng: "Sao chép tên + liên kết" (dán vào Sheets ra hai cột), "Chỉ cột liên kết" (dán cạnh danh sách gốc), "Tải CSV" (có BOM cho Excel), từng dòng có Sao chép / Gửi… (Web Share trên điện thoại), bấm tên để xem thử thiệp của người đó. Tối đa 500 người mỗi lần; tên quá 60 ký tự hoặc lời chúc quá 1.000 ký tự sau khi thay tên bị báo lỗi riêng từng dòng; hai người trùng tên nhận cùng một liên kết. Mọi liên kết đã qua cùng bước kiểm tra với thiệp thường và gắn `utm_campaign=bulk` để GoatCounter thấy người nhận đến từ gửi hàng loạt. Chạy hoàn toàn ở trình duyệt, danh sách tên không rời khỏi máy. Ô **Người gửi / cửa hàng** hiện ở cuối mọi thiệp và điền sẵn cho người đáp lại; đây cũng là chỗ có thể đặt tên/logo cửa hàng và thu phí về sau (logo chưa làm: link thiệp mang toàn bộ dữ liệu nên ảnh cần chỗ lưu riêng).
+- **Sinh nhật theo người nhận** (`js/data/birthday-audiences.js`): lượt truy cập theo dịp lễ lên xuống theo mùa còn sinh nhật thì ngày nào cũng có, nên ngoài trang sinh nhật chung còn 10 trang riêng cho mẹ, bố, vợ, chồng, người yêu, bạn thân, sếp, đồng nghiệp, con, cô giáo (`o/sinh-nhat-me/`, `o/sinh-nhat-bo/`…). Mỗi trang có tiêu đề/mô tả SEO riêng, mở đầu riêng, 12–14 lời chúc viết riêng (chia nhóm theo giọng/tình huống, ví dụ "xúc động", "ngắn gọn", "hài hước", "từ cả nhóm"), gợi ý cách viết và ảnh OG riêng; mở trang vào form sinh nhật với mối quan hệ đã chọn sẵn. Xem "Sinh nhật theo người nhận" bên dưới để biết cách thêm đối tượng.
+- **Cây thông Noel 3D có tên** (theme `starlight-tree`, mặc định của dịp Giáng sinh): bắt trend "code cây thông Noel có tên". Màn hình chúc mừng mở đầu bằng một cây thông 3D làm từ hạt sáng xoay tròn, tên người nhận quấn quanh cây như dải đèn và được "viết" dần từ gốc lên ngọn; vuốt ngang để xoay cây, tắt hiệu ứng thì còn một khung hình tĩnh. Vẽ bằng canvas 2D, không thư viện (`js/tree-scene.js`); video MP4 dùng chung bộ vẽ: cây thành hình to giữa khung, tên quấn quanh cây, rồi cây thu lên trên nhường chỗ cho lời chúc và xoay tới hết video (~9 giây), hợp để đăng TikTok/Reels. Có trang SEO riêng `o/cay-thong-noel-co-ten/` (`js/data/theme-pages.js`), ảnh OG vẽ luôn cây thông.
 - Dịp trang trọng (20/11, 27/2, 13/10…) không dùng confetti/trái tim; dịp tình yêu chỉ có theme tình yêu khi người tạo chủ động chọn dịp đó; Tết có câu đối.
 - Tương thích ngược: link sinh nhật cũ `?name=…&message=…&theme=…[&anim=0]` vẫn mở đúng.
 - Hỗ trợ `prefers-reduced-motion`, bàn phím, skip link, `aria-current`, focus chuyển trang.
@@ -30,13 +34,17 @@ wishora/
 │   ├── router.js           # router query string (?page=...), history, nút quay lại
 │   ├── url-state.js        # tạo/đọc/kiểm tra URL thiệp (nơi DUY NHẤT đụng vào query của thiệp)
 │   ├── creator.js          # form tạo thiệp, gợi ý lời chúc, preview, chia sẻ
+│   ├── bulk.js             # trang gửi hàng loạt (giao diện); bulk-lib.js là phần tính toán thuần, có test
+│   ├── reply.js            # nút "Gửi thiệp đáp lại": dịp đáp lại, tên điền sẵn, nhãn
 │   ├── greeting.js         # render thiệp (intro + màn chúc mừng + hiệu ứng), dùng chung
+│   ├── theme-picker.js, occasion-select.js, sender.js, clipboard.js, toast.js  # phần dùng chung giữa form tạo thiệp và gửi hàng loạt
 │   ├── pages.js            # render trang chủ / dịp lễ / bộ sưu tập
 │   ├── occasion-engine.js  # truy vấn dịp: tìm kiếm, lọc, sắp tới, gợi ý
 │   ├── calendar.js         # tính ngày kế tiếp (cố định / âm lịch / theo quy tắc)
 │   ├── music.js            # nhạc Happy Birthday (Web Audio, chỉ dịp sinh nhật)
 │   ├── analytics.js        # đếm lượt nhấn nút (GoatCounter events)
 │   ├── fx.js               # hạt trang trí nền + confetti dùng chung (thiệp và hero)
+│   ├── tree-scene.js       # cây thông Noel 3D hạt sáng có tên (canvas 2D) cho theme có `scene`
 │   ├── dropdown.js         # dropdown tự dựng thay <select> (popover / bottom-sheet)
 │   ├── sfx.js              # hiệu ứng âm thanh (Web Audio)
 │   ├── video-export.js     # xuất video MP4 khổ điện thoại (vẽ canvas + WebCodecs + mp4-muxer)
@@ -46,8 +54,10 @@ wishora/
 │       ├── themes.js       # cấu hình JS của theme
 │       ├── messages.js     # lời chúc mẫu + danh sách mối quan hệ
 │       ├── messages-auto.js  # lời chúc mẫu do workflow SEO hằng tuần sinh (xem "SEO hằng tuần")
+│       ├── birthday-audiences.js  # 10 trang sinh nhật theo người nhận: nội dung, lời chúc riêng từng trang
+│       ├── theme-pages.js  # trang theo theme (o/cay-thong-noel-co-ten/): nội dung, lời chúc, hỏi đáp
 │       └── lunar-calendar.js  # bảng ngày âm lịch đã xác minh
-├── o/<dịp>/index.html      # trang tĩnh theo dịp (SINH RA, xem "Metadata theo dịp")
+├── o/<dịp>/index.html      # trang tĩnh theo dịp và theo người nhận (o/sinh-nhat-me/…) (SINH RA, xem "Metadata theo dịp")
 ├── assets/illustrations/   # tranh SVG minh họa riêng (ví dụ bao lì xì Việt Nam với hoa mai cho Tết)
 ├── assets/og/              # og-image chung + ảnh OG theo dịp (SINH RA)
 ├── sitemap.xml, robots.txt # SINH RA, xem "SEO"
@@ -66,12 +76,13 @@ Dữ liệu (dịp, theme, lời chúc, lịch) tách khỏi logic; thêm dịp/
 | Trang chủ | `./` |
 | Danh sách dịp | `?page=occasions` (`&category=vietnamese\|international\|family\|love\|birthday\|tet\|women\|custom\|upcoming`, `&month=10`, `&region=VN`, `&country=US`, `&q=phu+nu`, `&themes=1`) |
 | Bộ sưu tập / Hướng dẫn | `?page=collections`, `?page=guide` |
-| Tạo thiệp | `?page=create&occasion=women-day-20-10[&theme=floral-garden]` |
-| **Thiệp chia sẻ** | `o/<occasion>/?type=greeting&occasion=<id>&name=&message=&theme=[&title=][&effects=off,mute]` (trang tĩnh của dịp, xem "Metadata theo dịp") |
+| Tạo thiệp | `?page=create&occasion=women-day-20-10[&theme=floral-garden]` (tùy chọn `&recipient=<mối quan hệ>` chọn sẵn quan hệ, `&to=<tên>` điền người nhận, `&from=<tên>` điền người gửi — nút "Gửi thiệp đáp lại" dùng `to` và `from`) |
+| Gửi hàng loạt | `?page=bulk[&occasion=tet]` |
+| **Thiệp chia sẻ** | `o/<occasion>/?type=greeting&occasion=<id>&name=&message=&theme=[&title=][&from=][&effects=off,mute]` (trang tĩnh của dịp, xem "Metadata theo dịp") |
 | Thiệp sinh nhật | `o/birthday/?type=birthday&name=&message=&theme=[&effects=off]` |
 | Thiệp sinh nhật cũ / link ở gốc site | `?name=&message=&theme=[&anim=0]`, `?type=greeting&occasion=…` (vẫn hợp lệ, chỉ không có ảnh xem trước riêng) |
 
-Có tham số thiệp mà **không có** `?page=` → hiện thiệp. Có `?page=` → hiện website. Quy tắc kiểm tra: `occasion` phải là dịp đang `enabled`, `theme` phải nằm trong `themes.js`, tên ≤ 60, tiêu đề ≤ 80, lời chúc ≤ 1.000 ký tự, ký tự điều khiển bị loại bỏ. Nội dung luôn gán bằng `textContent` (không `innerHTML`/`eval`). Link sai → quay về trang chủ kèm thông báo thân thiện. URL không phụ thuộc `localStorage`. `theme` không bắt buộc tương thích với `occasion` khi *đọc* link (để link luôn mở được); chỉ trang tạo thiệp giới hạn theme theo dịp.
+Có tham số thiệp mà **không có** `?page=` → hiện thiệp. Có `?page=` → hiện website. Quy tắc kiểm tra: `occasion` phải là dịp đang `enabled`, `theme` phải nằm trong `themes.js`, tên ≤ 60, người gửi (`from`, không bắt buộc) ≤ 60, tiêu đề ≤ 80, lời chúc ≤ 1.000 ký tự, ký tự điều khiển bị loại bỏ. Nội dung luôn gán bằng `textContent` (không `innerHTML`/`eval`). Link sai → quay về trang chủ kèm thông báo thân thiện. URL không phụ thuộc `localStorage`. `theme` không bắt buộc tương thích với `occasion` khi *đọc* link (để link luôn mở được); chỉ trang tạo thiệp giới hạn theme theo dịp.
 
 ## Danh sách dịp
 
@@ -100,11 +111,16 @@ make({
 
 Rồi thêm lời chúc cho cùng `id` trong `js/data/messages.js`. `id` là khóa ổn định đi vào URL — **không đổi id** của dịp đã phát hành. Đặt `enabled: false` để tắt một dịp (link cũ sẽ báo không hợp lệ).
 
+## Sinh nhật theo người nhận
+
+Thêm một đối tượng (ví dụ ông bà) vào `BIRTHDAY_AUDIENCES` trong `js/data/birthday-audiences.js`: `slug` (`sinh-nhat-<đối tượng>`, không đổi sau khi phát hành), `relation` (id trong `RELATIONS` và nằm trong `suggestedRecipients` của dịp `birthday`), `who`, `name`, `seoTitle`, `seoDescription`, `cover`, `intro`, `groups`, `tips`. Rồi `npm run build:pages` (sinh `o/<slug>/index.html`, sitemap, link ở chân trang và ở trang `o/birthday/`) và vẽ ảnh OG (build đầy đủ, cần Chrome). `tests/audiences.test.js` chặn trang mỏng: mỗi trang cần ≥ 12 lời chúc, ≥ 3 nhóm, mở đầu và mẹo viết đủ dài, và **không có lời chúc trùng** (hay mở đầu giống 6 từ đầu) giữa các trang hoặc với lời chúc sinh nhật chung. Viết lời chúc riêng cho từng người nhận, đừng chỉ đổi tên đối tượng: Google coi trang gần giống nhau là trang mỏng. Lời chúc ở đây không nằm trong `messages.js` để trang `o/birthday/` không lặp nội dung.
+
 ## Cách thêm theme
 
 1. `js/data/themes.js`: thêm `g(group, id, name, description, colors, 'gift' | 'envelope', { sample, seal, decor, ambient, confetti })` (`confetti: null` cho dịp trang trọng).
 2. `css/themes.css`: thêm khối `[data-theme="<id>"]` với các biến (`--bg`, `--ink`, `--panel-*`, `--font-display`, `--btn-*`, `--gift-*` hoặc `--env-*`, `--emoji`…) — sao chép từ một theme có sẵn. Ký tự trang trí góc và huy hiệu lấy từ `decor`, không cần CSS riêng.
 3. Thêm `id` vào `themeIds` của các dịp tương thích. Dùng font mới thì thêm vào link Google Fonts trong `index.html`.
+4. Không bắt buộc: `scene: { kind: 'tree', colors, text, glow }` để màn hình chúc mừng mở đầu bằng cảnh canvas (hiện có cây thông 3D có tên, `js/tree-scene.js`). Theme là một trend người ta tìm riêng thì thêm trang theo theme vào `THEME_PAGES` (`js/data/theme-pages.js`: `slug`, `occasion`, `theme`, nội dung, lời chúc, hỏi đáp), chạy `npm run build:pages`: trang có `<meta name="wishora-theme">` để form chọn sẵn theme, được trang dịp, chân trang và sitemap link tới. `tests/theme-pages.test.js` kiểm tra nội dung và lời chúc không trùng lời chúc của dịp.
 
 ## Cách thêm lời chúc mẫu
 
@@ -129,7 +145,7 @@ python3 -m http.server 8000      # hoặc: npm start / npx serve .
 Mở `http://localhost:8000`. Dự án dùng ES modules nên **không mở bằng `file://`**.
 
 ```bash
-npm test      # node --test tests/*.test.js: lịch, URL, dữ liệu, tìm kiếm, trang tĩnh theo dịp, SEO, lời chúc mẫu, thống kê, SEO hằng tuần (53 test)
+npm test      # node --test tests/*.test.js: lịch, URL (kể cả người gửi), dữ liệu, tìm kiếm, trang tĩnh theo dịp và theo người nhận, SEO, lời chúc mẫu, nút đáp lại, gửi hàng loạt, thống kê, SEO hằng tuần (78 test)
 ```
 
 ## Triển khai
@@ -142,7 +158,7 @@ npm test      # node --test tests/*.test.js: lịch, URL, dữ liệu, tìm ki�
 
 ## Metadata theo dịp (prerender)
 
-Crawler của Zalo/Facebook/Messenger không chạy JavaScript, nên mỗi dịp có một **trang tĩnh riêng** `o/<slug>/index.html` (cùng app, chỉ khác `<title>`, mô tả, `og:*`, `twitter:*` và có `<base href="../../">`) cùng **ảnh OG riêng** `assets/og/<slug>.png` (1200×630, vẽ bằng màu/font/hình của theme đại diện của dịp). Link chia sẻ do trang tạo thiệp sinh ra trỏ vào trang này (`shareBase()` trong `js/url-state.js`, gốc site lấy từ `document.baseURI`, không hardcode domain). Mở `o/<slug>/` trần (không kèm thiệp) sẽ vào thẳng form tạo thiệp của dịp đó.
+Crawler của Zalo/Facebook/Messenger không chạy JavaScript, nên mỗi dịp có một **trang tĩnh riêng** `o/<slug>/index.html` (cùng app, chỉ khác `<title>`, mô tả, `og:*`, `twitter:*` và có `<base href="../../">`) cùng **ảnh OG riêng** `assets/og/<slug>.png` (1200×630, vẽ bằng màu/font/hình của theme đại diện của dịp). Link chia sẻ do trang tạo thiệp sinh ra trỏ vào trang này (`shareBase()` trong `js/url-state.js`, gốc site lấy từ `document.baseURI`, không hardcode domain). Mở `o/<slug>/` trần (không kèm thiệp) sẽ vào thẳng form tạo thiệp của dịp đó. Các trang sinh nhật theo người nhận (`o/sinh-nhat-me/`…) sinh ra cùng cách (cùng `birthday` nhưng thêm `<meta name="wishora-recipient">` để form chọn sẵn mối quan hệ, tiêu đề H1 `Tạo thiệp sinh nhật cho <người nhận>`, breadcrumb 3 cấp, ảnh OG riêng); link thiệp tạo từ các trang này vẫn trỏ vào `o/birthday/`.
 
 Các file này được **sinh ra và commit vào repo** (GitHub Pages/Netlify chỉ phát file tĩnh, không cần bước build):
 
@@ -158,13 +174,13 @@ Chạy lại mỗi khi sửa `index.html`, thêm/đổi dịp hoặc theme. `npm
 
 - **Trang theo dịp là trang đích cho Google.** Mỗi `o/<dịp>/` có `<title>` theo từ khóa (`Thiệp … online miễn phí — Wishora`), meta description, `<link rel="canonical">` trỏ về chính nó, JSON-LD `BreadcrumbList`, và **nội dung tĩnh ngay trong HTML**: tiêu đề `Tạo thiệp <dịp>` cùng khối "Lời chúc … hay, ý nghĩa" liệt kê toàn bộ lời chúc mẫu của dịp, nhóm theo người nhận ("… cho mẹ", "… cho đồng nghiệp"). Nút "Dùng lời chúc này" điền lời chúc vào form. Khối chỉ hiện khi form đang ở đúng dịp đó. `og:title`/`og:description` vẫn ngắn gọn vì người nhận thiệp thấy chúng trên Zalo/Facebook.
 - `js/app.js` không ghi đè tiêu đề SEO của trang dịp khi chạy JS (Google đọc tiêu đề sau khi render).
-- **Trang chủ**: canonical về gốc site, JSON-LD `WebSite` + `WebApplication`. Các trang `?page=…` dùng chung canonical của trang chủ. Chân trang có danh sách link tĩnh tới mọi trang dịp (vùng `occasion-links` trong `index.html`, do build sinh ra) để Google tìm thấy chúng.
+- **Trang chủ**: canonical về gốc site, JSON-LD `WebSite` + `WebApplication`. Các trang `?page=…` dùng chung canonical của trang chủ. Chân trang có danh sách link tĩnh tới mọi trang dịp và nhóm "Sinh nhật theo người nhận" (vùng `occasion-links` trong `index.html`, do build sinh ra) để Google tìm thấy chúng; trang `o/birthday/` và mỗi trang theo người nhận cũng liên kết chéo tới các trang còn lại.
 - **Link thiệp không được lập chỉ mục**: script đầu trang thêm `<meta name="robots" content="noindex">` và gỡ canonical khi URL có tham số thiệp (tên, lời chúc là nội dung riêng tư).
-- `npm run build:pages` sinh `sitemap.xml` (trang chủ + mọi trang dịp) và `robots.txt`. Khai báo `<gốc site>/sitemap.xml` trong Google Search Console. `robots.txt` chỉ có tác dụng khi site nằm ở gốc domain (domain riêng). Trên `<user>.github.io/<repo>/`, Google chỉ đọc `robots.txt` ở gốc `<user>.github.io`.
+- `npm run build:pages` sinh `sitemap.xml` (trang chủ + mọi trang dịp + 10 trang sinh nhật theo người nhận) và `robots.txt`. Khai báo `<gốc site>/sitemap.xml` trong Google Search Console. `robots.txt` chỉ có tác dụng khi site nằm ở gốc domain (domain riêng). Trên `<user>.github.io/<repo>/`, Google chỉ đọc `robots.txt` ở gốc `<user>.github.io`.
 
 ## Thống kê lượt truy cập và lượt nhấn
 
-Site dùng [GoatCounter](https://www.goatcounter.com) (không cookie, không lưu dữ liệu cá nhân; script nhúng trong `index.html`, tài khoản `hpbd.goatcounter.com` — đổi `data-goatcounter` nếu bạn dùng tài khoản khác). Lượt xem trang được đếm theo `/`, `/occasions`, `/create`, `/collections`, `/guide`, `/greeting` (link thiệp không bao giờ bị ghi kèm tên hay lời chúc).
+Site dùng [GoatCounter](https://www.goatcounter.com) (không cookie, không lưu dữ liệu cá nhân; script nhúng trong `index.html`, tài khoản `hpbd.goatcounter.com` — đổi `data-goatcounter` nếu bạn dùng tài khoản khác). Lượt xem trang được đếm theo `/`, `/occasions`, `/create`, `/collections`, `/guide`, `/bulk`, `/greeting` (link thiệp không bao giờ bị ghi kèm tên hay lời chúc).
 
 Lượt nhấn nút được đếm bằng *event* (`js/analytics.js`), xem trong GoatCounter ở bảng đường dẫn bằng cách bật hiển thị events:
 
@@ -176,7 +192,10 @@ Lượt nhấn nút được đếm bằng *event* (`js/analytics.js`), xem tron
 | `click/video-download` | nhấn "Tải video về máy" |
 | `click/video-export` | nhấn "Xuất video MP4 (điện thoại)" (bắt đầu tạo video) |
 | `click/share-video` | nhấn "Gửi video…" |
-| `click/make-own/<id dịp>` | **người nhận** nhấn "Tạo thiệp cho người thân của bạn" ở cuối thiệp được gửi — đo vòng lan truyền (thiệp → người tạo mới) |
+| `click/reply-card/<id dịp>` | **người nhận** nhấn nút "Gửi thiệp đáp lại" ở cuối thiệp được gửi (id dịp là dịp của thiệp vừa mở) — đo vòng lan truyền (thiệp → người tạo mới) |
+| `click/make-own/<id dịp>` | **người nhận** nhấn lối phụ "Hoặc tạo thiệp cho người khác" ở cuối thiệp. *Trước đây đây là nút duy nhất ("Tạo thiệp cho người thân của bạn"), nên khi so sánh với số cũ hãy cộng cả `reply-card` và `make-own`* |
+| `click/bulk-generate/<id dịp>` | nhấn "Tạo danh sách liên kết" ở trang gửi hàng loạt |
+| `click/bulk-copy-all/<id dịp>`, `click/bulk-download/<id dịp>`, `click/bulk-copy-one/<id dịp>` | nhấn "Sao chép tất cả" (hai nút), "Tải CSV", hoặc "Sao chép" ở một dòng |
 
 Event chỉ mang tên nút và id dịp (chữ, số, gạch ngang), không có tên người nhận, lời chúc hay link thiệp. Đây là số lần *nhấn* nút, không phải số lần chia sẻ/sao chép thành công. GoatCounter bỏ qua `localhost` và người dùng bật trình chặn quảng cáo, nên số liệu thấp hơn thực tế. Thêm event mới: khai báo trong `EVENTS` của `js/analytics.js` rồi gọi `track('<tên>')`.
 
@@ -221,6 +240,7 @@ GOATCOUNTER_TOKEN=... node tools/marketing/stats.mjs    # lượt xem, event, ng
 - **Ai có link đều xem được**, không thể thu hồi hay sửa thiệp đã gửi.
 - **Metadata mạng xã hội chỉ riêng theo dịp, không riêng theo từng thiệp**: ảnh/tiêu đề xem trước là của dịp (ví dụ Tết, 20/10), không có tên người nhận hay lời chúc. Muốn theo từng thiệp cần edge function (Cloudflare Workers/Netlify Edge) — chưa làm.
 - Nhạc nền chỉ có cho dịp sinh nhật.
+- Gửi hàng loạt: tối đa 500 người mỗi lần, chưa có logo cửa hàng (chỉ có tên ở ô Người gửi), chưa lưu bản nháp (đóng trang là mất danh sách); mẫu có `{tên}` thay nguyên văn theo cách bạn gõ trong danh sách ("Chị Lan" ra "Chị Lan", kể cả chữ hoa). Video MP4 chưa vẽ dòng "Từ …" của người gửi.
 - Video: lời chúc quá dài sẽ được thu nhỏ chữ (tối thiểu 10px) rồi cắt bằng "…"; tạo video mất dưới 1–3 giây trên máy tính, có thể lâu hơn trên điện thoại cũ; cần trình duyệt có WebCodecs.
 - Ngày âm lịch chỉ có trong khoảng đã xác minh (xem trên); không có mã QR; `og:url`/`og:image`/canonical đang trỏ domain GitHub Pages hiện tại.
 - Hình minh họa dùng emoji + CSS (không tải ảnh ngoài); hiển thị emoji phụ thuộc hệ điều hành.

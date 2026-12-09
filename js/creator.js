@@ -1,18 +1,25 @@
 /** Trang tạo thiệp: chọn dịp, mối quan hệ, lời chúc gợi ý, theme tương thích, live preview, tạo & chia sẻ liên kết. */
-import { CATEGORIES, OCCASIONS } from './data/occasions.js';
-import { LIMITS, validateCard, buildCardUrl, withCampaign } from './url-state.js';
+import { LIMITS, validateCard, buildCardUrl, withCampaign, cleanName } from './url-state.js';
 import { mountCard } from './greeting.js';
 import { getOccasion, themesFor, defaultThemeFor, suggestionsFor, relationsFor } from './occasion-engine.js';
 import { nextOccurrence, formatDate, countdownLabel } from './calendar.js';
 import { goBack, routeHref, navigate } from './router.js';
 import { exportVideo, videoFileName } from './video-export.js';
 import { enhanceSelect } from './dropdown.js';
+import { fillOccasionSelect } from './occasion-select.js';
+import { createThemePicker } from './theme-picker.js';
+import { loadSender, saveSender } from './sender.js';
+import { audienceByRelation, audienceHeading } from './data/birthday-audiences.js';
+import { THEME_PAGES } from './data/theme-pages.js';
+import { copyText } from './clipboard.js';
+import { showToast } from './toast.js';
 import { track } from './analytics.js';
 import * as music from './music.js';
 
 const $ = (sel) => document.querySelector(sel);
 const LONG_URL = 1800;
 const fmt = (n) => n.toLocaleString('vi-VN');
+const clampName = (s) => cleanName(s).slice(0, LIMITS.name);
 
 /** Khởi tạo một lần; trả về { enter(occasionId) } để mở lại trang với dịp khác. */
 export function initCreator() {
@@ -21,6 +28,8 @@ export function initCreator() {
   const occSelect = $('#occasion');
   const occNote = $('#occasion-note');
   const nameInput = $('#name');
+  const bulkLink = $('#bulk-hint-link');
+  const fromInput = $('#from');
   const titleInput = $('#title');
   const msgInput = $('#message');
   const counter = $('#msg-count');
@@ -37,103 +46,33 @@ export function initCreator() {
   const result = $('#result');
   const shareUrl = $('#share-url');
   const urlNote = $('#url-note');
-  const toast = $('#toast');
 
   let occasion = getOccasion('birthday');
   let theme = defaultThemeFor(occasion);
   let relation = '';
-  let toastTimer = 0;
+  fromInput.value = loadSender();
 
   // ---------- Danh sách dịp (nhóm theo danh mục) ----------
-  for (const [cat, label] of Object.entries(CATEGORIES)) {
-    const items = OCCASIONS.filter((o) => o.enabled && o.category === cat);
-    if (!items.length) continue;
-    const group = document.createElement('optgroup');
-    group.label = label;
-    items.forEach((o) => {
-      const opt = new Option(o.name, o.id);
-      const next = nextOccurrence(o);
-      opt.dataset.icon = o.cover.glyph;
-      if (o.cover.image) opt.dataset.img = o.cover.image;
-      opt.dataset.theme = o.cover.theme;
-      opt.dataset.sub = next ? `${formatDate(next.date).split(', ')[1]} · ${countdownLabel(next.days)}` : o.dateType === 'none' ? 'Gửi bất cứ lúc nào' : 'Chưa có dữ liệu ngày';
-      group.append(opt);
-    });
-    occSelect.append(group);
-  }
+  fillOccasionSelect(occSelect);
 
   enhanceSelect(occSelect, { searchPlaceholder: 'Tìm dịp… (có dấu hoặc không dấu)' });
 
   // ---------- Live preview ----------
-  const getData = () => ({ occasion: occasion.id, name: nameInput.value, message: msgInput.value, theme, title: titleInput.value });
+  const getData = () => ({ occasion: occasion.id, name: nameInput.value, message: msgInput.value, theme, title: titleInput.value, from: fromInput.value });
   // Live preview không tự phát âm thanh (mỗi lần đổi theme/dịp sẽ ồn); nghe thử bằng "Xem trước thiệp" toàn màn hình.
   const preview = mountCard($('#preview-host'), { name: '', message: '', theme, occasion: occasion.id }, { hideMakeOwn: true, sound: false });
   const syncPreview = () => preview.update(getData());
 
   // ---------- Theme picker (chỉ theme tương thích với dịp) ----------
-  let cards = [];
-  function renderThemes() {
-    grid.replaceChildren();
-    cards = themesFor(occasion).map((t) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'theme-card';
-      btn.setAttribute('role', 'radio');
-      btn.dataset.id = t.id;
-
-      const mini = document.createElement('div');
-      mini.className = 'theme-mini';
-      mini.dataset.theme = t.id;
-      mini.setAttribute('aria-hidden', 'true');
-      const sample = document.createElement('span');
-      sample.className = 'mini-title';
-      sample.textContent = t.sample;
-      mini.append(sample);
-
-      const meta = document.createElement('div');
-      meta.className = 'theme-meta';
-      const title = document.createElement('strong');
-      title.textContent = t.name;
-      const dots = document.createElement('span');
-      dots.className = 'dots';
-      t.colors.forEach((c) => {
-        const d = document.createElement('i');
-        d.style.background = c;
-        dots.append(d);
-      });
-      const desc = document.createElement('small');
-      desc.textContent = t.description;
-      const head = document.createElement('div');
-      head.className = 'theme-head';
-      head.append(title, dots);
-      meta.append(head, desc);
-
-      btn.append(mini, meta);
-      btn.addEventListener('click', () => selectTheme(t.id));
-      grid.append(btn);
-      return btn;
-    });
-  }
-
-  function selectTheme(id, { focus = false } = {}) {
-    theme = id;
-    cards.forEach((c) => {
-      const on = c.dataset.id === id;
-      c.setAttribute('aria-checked', String(on));
-      c.tabIndex = on ? 0 : -1;
-      if (on && focus) c.focus();
-    });
-    syncPreview();
-    hideResult();
-  }
-  grid.addEventListener('keydown', (e) => {
-    const list = cards.map((c) => c.dataset.id);
-    const i = list.indexOf(theme);
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    selectTheme(list[(i + step + list.length) % list.length], { focus: true });
+  const picker = createThemePicker(grid, {
+    onChange: (id) => {
+      theme = id;
+      syncPreview();
+      hideResult();
+    },
   });
+  const renderThemes = () => picker.setThemes(themesFor(occasion));
+  const selectTheme = (id) => picker.select(id);
 
   // ---------- Mối quan hệ & lời chúc gợi ý ----------
   function renderRelations() {
@@ -193,6 +132,7 @@ export function initCreator() {
     occasion = getOccasion(id) ?? getOccasion('birthday');
     occSelect.value = occasion.id;
     createTitle.textContent = `Tạo thiệp ${occasion.name}`;
+    bulkLink.href = routeHref('bulk', { occasion: occasion.id });
     // Lời chúc mẫu tĩnh của trang o/<dịp>/ chỉ hiện khi đang tạo thiệp cho đúng dịp đó.
     for (const s of document.querySelectorAll('.occ-seo')) s.hidden = s.dataset.occasion !== occasion.id;
     titleInput.placeholder = occasion.headline;
@@ -218,7 +158,7 @@ export function initCreator() {
     counter.textContent = `${fmt(n)} / ${fmt(LIMITS.message)}`;
     counter.classList.toggle('is-near', n > LIMITS.message * 0.9);
   }
-  const fieldInput = { name: nameInput, message: msgInput, title: titleInput };
+  const fieldInput = { name: nameInput, message: msgInput, title: titleInput, from: fromInput };
   function setError(field, text) {
     $(`#${field}-error`).textContent = text ?? '';
     fieldInput[field].toggleAttribute('aria-invalid', Boolean(text));
@@ -226,6 +166,7 @@ export function initCreator() {
 
   nameInput.addEventListener('input', () => { setError('name'); syncPreview(); hideResult(); });
   titleInput.addEventListener('input', () => { setError('title'); syncPreview(); hideResult(); });
+  fromInput.addEventListener('input', () => { setError('from'); saveSender(fromInput.value); syncPreview(); hideResult(); });
   msgInput.addEventListener('input', () => { setError('message'); updateCounter(); syncPreview(); hideResult(); });
   optAnim.addEventListener('change', () => { preview.setAnimations(optAnim.checked); hideResult(); });
   optSfx.addEventListener('change', hideResult);
@@ -237,7 +178,8 @@ export function initCreator() {
     setError('name', errors.name);
     setError('message', errors.message);
     setError('title', errors.title);
-    if (!ok) (errors.name ? nameInput : errors.title ? titleInput : msgInput).focus();
+    setError('from', errors.from);
+    if (!ok) (errors.name ? nameInput : errors.from ? fromInput : errors.title ? titleInput : msgInput).focus();
     return ok ? data : null;
   }
 
@@ -427,7 +369,9 @@ export function initCreator() {
     optAnim.checked = true;
     optSfx.checked = true;
     preview.setAnimations(true);
-    ['name', 'message', 'title'].forEach((f) => setError(f));
+    ['name', 'message', 'title', 'from'].forEach((f) => setError(f));
+    fromInput.value = loadSender();
+    syncPreview();
     updateCounter();
     occSelect.value = occasion.id;
     selectRelation('');
@@ -435,45 +379,34 @@ export function initCreator() {
     nameInput.focus();
   });
 
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
-  }
-
   updateCounter();
   setOccasion('birthday');
 
   return {
     /** Mở trang với một dịp (id không hợp lệ → giữ dịp hiện tại, mặc định sinh nhật). */
-    enter(id, themeId) {
+    enter(id, themeId, { to = '', from = '', recipient = '' } = {}) {
       if (id && getOccasion(id)) setOccasion(id);
-      if (themeId && occasion.themeIds.includes(themeId)) selectTheme(themeId);
+      if (themeId && occasion.themeIds.includes(themeId)) {
+        selectTheme(themeId);
+        // Trang theo theme (o/cay-thong-noel-co-ten/…): giữ tiêu đề riêng của trang, Google đọc tiêu đề sau khi chạy JS.
+        const themePage = THEME_PAGES.find((p) => p.occasion === occasion.id && p.theme === themeId);
+        if (themePage) createTitle.textContent = themePage.h1;
+      }
+      // Trang theo đối tượng (o/sinh-nhat-me/…): chọn sẵn mối quan hệ để gợi ý lời chúc đúng người.
+      if (recipient && relationsFor(occasion).some((r) => r.id === recipient)) {
+        selectRelation(recipient);
+        const audience = occasion.id === 'birthday' ? audienceByRelation(recipient) : null;
+        if (audience) createTitle.textContent = audienceHeading(audience);
+      }
+      // Link "Gửi thiệp đáp lại": người gửi của thiệp trước thành người nhận, người nhận trước thành người gửi.
+      if (to) nameInput.value = clampName(to);
+      if (from) fromInput.value = clampName(from);
+      if (to || from) {
+        setError('name');
+        setError('from');
+        syncPreview();
+      }
       hideResult();
     },
   };
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    /* rơi xuống phương án dự phòng */
-  }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-    document.body.append(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return ok;
-  } catch {
-    return false;
-  }
 }

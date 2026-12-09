@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCardUrl, buildCardUrl, validateCard, hasCardParams, withCampaign } from '../js/url-state.js';
+import { readFileSync } from 'node:fs';
+import { parseCardUrl, buildCardUrl, validateCard, hasCardParams, withCampaign, CARD_KEYS, LIMITS } from '../js/url-state.js';
 
 const BASE = 'https://example.test/hpbd/?page=create';
 
@@ -29,7 +30,7 @@ test('round-trip Unicode, emoji, ký tự đặc biệt, xuống dòng', () => {
   assert.equal(r.kind, 'card');
   assert.deepEqual(
     { ...r.data, anim: undefined, sound: undefined },
-    { occasion: 'women-day-20-10', name: 'Lan Phương 🌸', message, theme: 'floral-garden', title: 'Gửi mẹ', anim: undefined, sound: undefined },
+    { occasion: 'women-day-20-10', name: 'Lan Phương 🌸', message, theme: 'floral-garden', title: 'Gửi mẹ', from: '', anim: undefined, sound: undefined },
   );
 });
 
@@ -92,4 +93,26 @@ test('withCampaign thêm utm_campaign và giữ nguyên dữ liệu thiệp', ()
   assert.equal(new URL(tagged).searchParams.get('utm_campaign'), 'copy');
   assert.ok(!tagged.includes('+'));
   assert.deepEqual(parseCardUrl(new URL(tagged).search), parseCardUrl(new URL(url).search));
+});
+
+test('from (người gửi): không bắt buộc, đi vào link, đọc lại được, bị giới hạn độ dài', () => {
+  const without = new URL(buildCardUrl({ occasion: 'tet', name: 'Mẹ', message: 'b', theme: 'modern-lunar' }, BASE)).searchParams;
+  assert.equal(without.has('from'), false);
+  assert.equal(parseCardUrl('?' + without.toString()).data.from, '');
+
+  const url = buildCardUrl({ occasion: 'tet', name: 'Mẹ yêu', message: 'b', theme: 'modern-lunar', from: ' Hoa Mai & Co 🌼 ' }, BASE);
+  const r = parseCardUrl(new URL(url).search);
+  assert.equal(r.kind, 'card');
+  assert.equal(r.data.from, 'Hoa Mai & Co 🌼');
+
+  assert.equal(validateCard({ occasion: 'tet', name: 'a', message: 'b', theme: 'modern-lunar', from: 'x'.repeat(LIMITS.from + 1) }).errors.from.includes('60'), true);
+  const long = parseCardUrl(`?type=greeting&occasion=tet&name=a&message=b&theme=modern-lunar&from=${'x'.repeat(200)}`);
+  assert.equal(long.kind, 'invalid');
+});
+
+test('script đầu index.html nhận diện thiệp bằng đúng bộ tham số của CARD_KEYS', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const block = html.match(/var isCard =[\s\S]*?\.some\(/)[0];
+  const keys = [...block.matchAll(/"([a-z]+)"/g)].map((m) => m[1]).filter((k) => k !== 'page');
+  assert.deepEqual(keys.sort(), [...CARD_KEYS].sort());
 });
