@@ -182,12 +182,14 @@ export const AUTO_MESSAGES = {
     "parents": [
       "Mong ba mẹ luôn giữ gìn sức khỏe để lúc nào nhà mình cũng rộn rã tiếng cười trong những ngày đầu năm mới.",
       "Năm mới đến, con chỉ mong ba mẹ thật nhiều sức khỏe, bình an và thảnh thơi tận hưởng niềm vui bên con cái.",
-      "Cảm ơn ba mẹ đã luôn là điểm tựa vững chắc cho con. Con chúc ba mẹ năm mới ngập tràn niềm vui và an yên."
+      "Cảm ơn ba mẹ đã luôn là điểm tựa vững chắc cho con. Con chúc ba mẹ năm mới ngập tràn niềm vui và an yên.",
+      "Mùa xuân rộn ràng gõ cửa từng nhà, con kính chúc ba mẹ năm mới luôn tươi vui, mỗi ngày đều tràn ngập niềm an nhiên và ấm áp sum vầy."
     ],
     "grandparents": [
       "Kính chúc ông bà năm mới phúc thọ an khang, mỗi ngày trôi qua đều là những giây phút bình yên bên con cháu.",
       "Cháu chúc ông bà luôn dồi dào sức khỏe, tinh thần minh mẫn để làm chỗ dựa tinh thần ấm áp cho cả nhà.",
-      "Mong ông bà sang năm mới luôn vui khỏe, an hưởng tuổi già và tràn ngập niềm vui sum vầy cùng con cháu."
+      "Mong ông bà sang năm mới luôn vui khỏe, an hưởng tuổi già và tràn ngập niềm vui sum vầy cùng con cháu.",
+      "Cháu kính chúc ông bà năm mới luôn an khang trường thọ, dồi dào sức sống như cành đào ngày xuân và luôn rạng ngời nụ cười khi con cháu tề tựu."
     ],
     "family": [
       "Chúc cho mái nhà chung của chúng ta năm mới luôn đong đầy yêu thương, mọi thành viên đều khỏe mạnh và bình an.",
@@ -198,37 +200,45 @@ export const AUTO_MESSAGES = {
     "relatives": [
       "Năm mới sang, chúc đại gia đình mình một năm vạn sự hanh thông, nhà cửa lúc nào cũng rộn ràng tiếng cười.",
       "Cháu chúc các bác các cô chú năm mới bình an, gặt hái nhiều thành quả mới và luôn giữ vững lửa nhiệt huyết.",
-      "Kính chúc họ hàng nội ngoại năm mới đong đầy yêu thương, mọi dự định đều thành hiện thực và nhiều may mắn."
+      "Kính chúc họ hàng nội ngoại năm mới đong đầy yêu thương, mọi dự định đều thành hiện thực và nhiều may mắn.",
+      "Năm mới sang, cháu xin chúc cô chú và cả nhà một mùa Tết rộn rã niềm vui, sắc xuân ngập tràn từ ngõ vào nhà và mọi dự định đều thành công rực rỡ."
     ],
     "boss": [
       "Kính chúc sếp năm mới nhiều sinh khí mới, đưa tập thể đi đến những cột mốc rực rỡ và luôn giữ vững phong độ.",
       "Nhân dịp xuân về, kính chúc sếp cùng gia quyến an khang thịnh vượng, vạn sự cát tường và luôn tràn đầy năng lượng.",
-      "Chúc sếp năm mới thắng lợi mới, gặt hái nhiều thành tựu lớn trong công việc và có những phút giây sum vầy trọn vẹn."
+      "Chúc sếp năm mới thắng lợi mới, gặt hái nhiều thành tựu lớn trong công việc và có những phút giây sum vầy trọn vẹn.",
+      "Nhân dịp đầu năm mới, em kính chúc sếp luôn tràn trề nhiệt huyết, chèo lái tập thể vững vàng và gặt hái thêm nhiều bước tiến đột phá rực rỡ."
     ],
     "partner": [
       "Kính chúc quý đối tác một năm mới bứt phá mạnh mẽ, hợp tác bền chặt và cùng nhau gặt hái nhiều thắng lợi mới.",
-      "Năm mới sang, chúc quý đối tác vạn sự khởi sắc, dòng tiền hanh thông và uy tín ngày càng lan tỏa rộng rãi."
+      "Năm mới sang, chúc quý đối tác vạn sự khởi sắc, dòng tiền hanh thông và uy tín ngày càng lan tỏa rộng rãi.",
+      "Kính chúc quý đối tác một năm mới khởi sắc rực rỡ, vạn sự thuận buồm xuôi gió và cùng nhau chinh phục thêm nhiều đỉnh cao mới trong hành trình sắp tới.",
+      "Mùa xuân mới mang theo nhiều hy vọng mới. Kính chúc quý đối tác luôn vững bước, mở rộng mạng lưới phát triển và gặt hái thật nhiều thành tựu vượt bậc."
     ],
     "friend": [
       "Năm mới chúc bạn tôi bớt gánh lo âu, tiền tài rủng rỉnh và lúc nào cũng cười tươi như hoa mai ngày Tết.",
       "Chúc bạn một năm mới thăng hạng toàn diện từ sự nghiệp đến tình duyên, đi đâu cũng gặp may mắn và luôn giữ tinh thần lạc quan.",
-      "Mong rằng năm mới này chúng ta sẽ có thêm nhiều chuyến đi xa và những buổi tụ tập rôm rả, chúc bạn vạn sự hanh thông."
+      "Mong rằng năm mới này chúng ta sẽ có thêm nhiều chuyến đi xa và những buổi tụ tập rôm rả, chúc bạn vạn sự hanh thông.",
+      "Năm mới chúc bạn luôn rạng rỡ như hoa mùa xuân, đi đến đâu niềm vui lan tỏa đến đấy và mọi dự định ấp ủ đều sớm nở hoa kết trái nhé!"
     ],
     "default": [
       "Chúc cho năm mới mang đến những khởi đầu suôn sẻ, mở ra nhiều cơ hội mới và đong đầy những khoảnh khắc hạnh phúc.",
-      "Gửi lời chúc tốt đẹp nhất cho những ngày đầu năm, mong mọi điều may mắn và bình an sẽ đến với tất cả mọi người."
+      "Gửi lời chúc tốt đẹp nhất cho những ngày đầu năm, mong mọi điều may mắn và bình an sẽ đến với tất cả mọi người.",
+      "Chúc một năm mới rạng ngời sắc xuân, lòng người phơi phới và mọi nẻo đường đi qua đều đơm hoa thơm trái ngọt."
     ]
   },
   "valentine": {
     "wife": [
       "Cảm ơn em đã chăm lo cho tổ ấm nhỏ của chúng mình. Chúc vợ yêu một ngày Valentine thật hạnh phúc và ngập tràn nụ cười.",
       "Mỗi ngày trôi qua, anh càng thêm yêu sự dịu dàng và thấu hiểu của em. Chúc người bạn đời của anh một mùa Valentine ngọt ngào.",
-      "Cuộc sống bận rộn ngoài kia, chỉ cần về nhà thấy nụ cười của em là anh yên lòng. Chúc vợ một ngày 14 tháng 2 trọn vẹn yêu thương."
+      "Cuộc sống bận rộn ngoài kia, chỉ cần về nhà thấy nụ cười của em là anh yên lòng. Chúc vợ một ngày 14 tháng 2 trọn vẹn yêu thương.",
+      "Cảm ơn em vì đã chọn đồng hành cùng anh qua bao mùa mưa nắng. Chúc vợ yêu của anh một ngày Valentine thật nhiều niềm vui và luôn rạng rỡ."
     ],
     "husband": [
       "Cảm ơn bờ vai vững chãi của anh đã luôn là chỗ dựa bình yên cho em. Chúc chồng yêu một ngày Valentine ấm áp và luôn vui vẻ.",
       "Nhiều lúc chẳng cần nói gì nhiều, chỉ cần có anh ở cạnh là em thấy đủ đầy. Chúc mừng ngày lễ tình yêu, người đàn ông của em.",
-      "Cảm ơn anh vì sự kiên nhẫn và cách anh yêu thương em mỗi ngày. Chúc chồng một mùa Valentine thật ngọt ngào bên gia đình nhỏ."
+      "Cảm ơn anh vì sự kiên nhẫn và cách anh yêu thương em mỗi ngày. Chúc chồng một mùa Valentine thật ngọt ngào bên gia đình nhỏ.",
+      "Cảm ơn anh đã luôn nắm chặt tay em giữa những bộn bề của cuộc sống. Chúc người bạn đời tuyệt vời của em một ngày Valentine ngập tràn hạnh phúc."
     ],
     "friend": [
       "Chúc đứa bạn thân của tôi sớm thoát ế để còn có người đi chơi ngày này. Valentine vui vẻ và luôn rực rỡ nhé!",
@@ -239,7 +249,8 @@ export const AUTO_MESSAGES = {
     "default": [
       "Mong rằng ngày lễ tình yêu năm nay sẽ mang lại cho bạn thật nhiều niềm vui và những khoảnh khắc đáng nhớ bên những người thân thương.",
       "Gửi những năng lượng yêu thương nhất đến bạn trong ngày 14 tháng 2. Chúc bạn luôn cảm thấy được trân trọng và hạnh phúc.",
-      "Tình yêu luôn hiện hữu ở những điều giản dị nhất xung quanh chúng ta. Chúc bạn một ngày Valentine thật an yên và ngọt ngào."
+      "Tình yêu luôn hiện hữu ở những điều giản dị nhất xung quanh chúng ta. Chúc bạn một ngày Valentine thật an yên và ngọt ngào.",
+      "Chúc bạn một ngày lễ tình nhân tràn ngập tiếng cười và luôn được vây quanh bởi những điều ấm áp, ngọt ngào nhất."
     ],
     "lover": [
       "Khoảnh khắc tuyệt vời nhất là khi nhận ra chúng ta thuộc về nhau. Chúc người thương của anh/em một mùa Valentine thật trọn vẹn.",
@@ -254,7 +265,19 @@ export const AUTO_MESSAGES = {
       "Nhìn những ca trực xuyên đêm của mẹ, con càng thương và trân trọng nghề bác sĩ nhiều hơn. Mong mẹ luôn giữ gìn sức khỏe để vững tay chèo."
     ],
     "doctor": [
-      "Kính chúc y bác sĩ luôn giữ vững tấm lòng của lương y, tiếp tục là chỗ dựa vững chắc cho sức khỏe của nhân dân."
+      "Kính chúc y bác sĩ luôn giữ vững tấm lòng của lương y, tiếp tục là chỗ dựa vững chắc cho sức khỏe của nhân dân.",
+      "Kính chúc bác sĩ luôn giữ gìn sức khỏe thật tốt để tiếp tục cống hiến cho sự nghiệp cứu người đầy cao cả và nhân văn.",
+      "Xin gửi lời tri ân chân thành đến bác sĩ vì sự tận tâm và chu đáo trong suốt thời gian qua. Chúc bác sĩ luôn bình an và thành công."
+    ],
+    "friend": [
+      "Nể phục sự kiên cường và tấm lòng của bạn với bệnh nhân. Chúc mừng 27/2 bạn nhé, chúc bạn luôn giữ vững tinh thần lạc quan và trái tim ấm áp.",
+      "Lại một mùa 27/2 bận rộn với các ca trực của bạn. Mong bạn luôn đủ sức khỏe và bình an để tiếp tục hành trình chăm sóc sức khỏe cho mọi người.",
+      "Chúc mừng ngày Thầy thuốc Việt Nam tới người bạn đồng nghiệp áo trắng của mình. Chúc bạn luôn giữ được nụ cười và năng lượng tích cực mỗi ngày."
+    ],
+    "default": [
+      "Kính chúc toàn thể đội ngũ y bác sĩ luôn tràn đầy nhiệt huyết và giữ vững tay nghề để chăm sóc tốt nhất cho sức khỏe nhân dân.",
+      "Xin gửi lời tri ân sâu sắc đến những người làm trong ngành y, những người luôn thầm lặng cống hiến vì sự sống và sức khỏe cộng đồng.",
+      "Nhân ngày 27/2, xin chúc những người mang trên mình áo blouse trắng luôn bình an, hạnh phúc và gặp nhiều may mắn trong cuộc sống."
     ]
   }
 };
