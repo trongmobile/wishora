@@ -56,6 +56,22 @@ export const FILTERS = Object.freeze({
 });
 export const UPCOMING_DAYS = 60;
 
+/** Dịp sắp diễn ra gần nhất trong `maxDays` ngày (hôm nay tính là 0) — nhãn mùa vụ ở hero trang chủ. Không có thì null. */
+export function featuredSeason({ maxDays = UPCOMING_DAYS, ...opts } = {}) {
+  return upcoming(1, opts).find(({ next }) => next.days <= maxDays) ?? null;
+}
+
+/**
+ * Lời chúc điền sẵn cho form tạo thiệp: người dùng chỉ cần nhập tên là có thiệp hoàn chỉnh.
+ * Chỉ thay khi ô lời chúc đang trống hoặc còn nguyên lời đã điền sẵn lần trước (`auto`); lời do người dùng tự viết
+ * hoặc tự chọn từ gợi ý thì giữ nguyên.
+ * @returns {string|null} lời chúc cần điền (đã cắt theo `max`; chuỗi rỗng nếu dịp không có gợi ý), hoặc null = giữ nguyên ô hiện tại
+ */
+export function autoWishFor({ current = '', auto = '', suggestions = [], max = 1000 }) {
+  if (current.trim() && current !== auto) return null;
+  return (suggestions[0] ?? '').slice(0, max);
+}
+
 /**
  * @param {{q?:string, category?:string, month?:number|string, region?:string, hasThemes?:boolean, country?:string, today?:string}} f
  * Trả về mảng { occasion, next } đã sắp xếp: có ngày gần nhất trước, không có ngày sau cùng.

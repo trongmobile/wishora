@@ -1,7 +1,7 @@
 /** Trang tạo thiệp: chọn dịp, mối quan hệ, lời chúc gợi ý, theme tương thích, live preview, tạo & chia sẻ liên kết. */
 import { LIMITS, validateCard, buildCardUrl, withCampaign, cleanName } from './url-state.js';
 import { mountCard } from './greeting.js';
-import { getOccasion, themesFor, defaultThemeFor, suggestionsFor, relationsFor } from './occasion-engine.js';
+import { getOccasion, themesFor, defaultThemeFor, suggestionsFor, relationsFor, autoWishFor } from './occasion-engine.js';
 import { nextOccurrence, formatDate, countdownLabel } from './calendar.js';
 import { goBack, routeHref, navigate } from './router.js';
 import { exportVideo, videoFileName } from './video-export.js';
@@ -46,10 +46,12 @@ export function initCreator() {
   const result = $('#result');
   const shareUrl = $('#share-url');
   const urlNote = $('#url-note');
+  const moreOptions = $('#more-options');
 
   let occasion = getOccasion('birthday');
   let theme = defaultThemeFor(occasion);
   let relation = '';
+  let autoWish = ''; // lời chúc gợi ý đã điền sẵn vào ô lời chúc (xem autoFillWish)
   fromInput.value = loadSender();
 
   // ---------- Danh sách dịp (nhóm theo danh mục) ----------
@@ -111,6 +113,20 @@ export function initCreator() {
       b.addEventListener('click', () => useWish(text));
       suggestList.append(b);
     });
+    autoFillWish(list);
+  }
+
+  // Điền sẵn lời chúc gợi ý đầu tiên để người dùng chỉ cần nhập tên là có thiệp hoàn chỉnh (xem trước hiện ngay).
+  // Đổi dịp/mối quan hệ thì lời điền sẵn đổi theo; lời người dùng đã tự viết hoặc tự chọn thì giữ nguyên.
+  function autoFillWish(list) {
+    const next = autoWishFor({ current: msgInput.value, auto: autoWish, suggestions: list, max: LIMITS.message });
+    if (next === null || next === msgInput.value) return;
+    autoWish = next;
+    msgInput.value = next;
+    setError('message');
+    updateCounter();
+    syncPreview();
+    hideResult();
   }
 
   function useWish(text, { scroll = false } = {}) {
@@ -179,7 +195,11 @@ export function initCreator() {
     setError('message', errors.message);
     setError('title', errors.title);
     setError('from', errors.from);
-    if (!ok) (errors.name ? nameInput : errors.from ? fromInput : errors.title ? titleInput : msgInput).focus();
+    if (!ok) {
+      const field = errors.name ? nameInput : errors.from ? fromInput : errors.title ? titleInput : msgInput;
+      if (field === titleInput) moreOptions.open = true; // ô tiêu đề nằm trong "Tùy chỉnh thêm"
+      field.focus();
+    }
     return ok ? data : null;
   }
 
@@ -245,6 +265,7 @@ export function initCreator() {
     const data = validate();
     if (!data) return;
     const url = buildCardUrl({ ...data, anim: optAnim.checked, sound: optSfx.checked });
+    track('create-link', occasion.id);
     shareUrl.value = url;
     $('#btn-open').href = url;
     const long = url.length > LONG_URL;

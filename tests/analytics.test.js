@@ -24,3 +24,14 @@ test('GoatCounter chưa tải hoặc ném lỗi thì không làm hỏng ứng d�
   assert.doesNotThrow(() => track('share'));
   delete globalThis.goatcounter;
 });
+
+test('sự kiện phễu mới: hero-season, create-link, open-card ghi đúng đường dẫn và có tiêu đề', () => {
+  const calls = [];
+  globalThis.goatcounter = { count: (o) => calls.push(o) };
+  track('hero-season', 'christmas');
+  track('create-link', 'tet');
+  track('open-card', 'birthday');
+  delete globalThis.goatcounter;
+  assert.deepEqual(calls.map((c) => c.path), ['click/hero-season/christmas', 'click/create-link/tet', 'click/open-card/birthday']);
+  assert.ok(calls.every((c) => c.event === true && c.title === EVENTS[c.path.split('/')[1]] && c.title));
+});
