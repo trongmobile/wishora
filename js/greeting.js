@@ -317,7 +317,11 @@ export function mountCard(host, data, opts = {}) {
   }
 
   // ---------- Sự kiện ----------
-  btnOpen.addEventListener('click', open);
+  btnOpen.addEventListener('click', () => {
+    // Chỉ tính thiệp thật người nhận mở; xem trước trong form tạo thiệp / gửi hàng loạt (hideMakeOwn) thì không.
+    if (!opts.hideMakeOwn && phase === 'intro') track('open-card', makeOwn.dataset.occasion);
+    open();
+  });
   btnReplay.addEventListener('click', replay);
   btnAnim.addEventListener('click', () => setAnimations(!animOn));
   btnSound.addEventListener('click', () => setSound(!soundOn));

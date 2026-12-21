@@ -1,7 +1,7 @@
 /** Render các trang tĩnh-động: trang chủ, khám phá dịp lễ (tìm kiếm + lọc), bộ sưu tập theme. */
 import { CATEGORIES, COUNTRIES, DEFAULT_COUNTRY } from './data/occasions.js';
 import { THEMES, THEME_GROUPS, themesByGroup } from './data/themes.js';
-import { FILTERS, search, upcoming, getEnabled } from './occasion-engine.js';
+import { FILTERS, search, upcoming, getEnabled, featuredSeason } from './occasion-engine.js';
 import { countdownLabel, formatDate } from './calendar.js';
 import { routeHref, navigate } from './router.js';
 import { enhanceSelect } from './dropdown.js';
@@ -110,8 +110,27 @@ function initHeroFx() {
 }
 
 // ---------------------------------------------------------------- Trang chủ
+/** Nhãn dịp sắp tới ở hero ("Giáng sinh 25/12 · Còn 4 ngày"): đưa dịp đang đến gần lên ngay trên cùng, dẫn thẳng vào form của dịp đó. */
+function renderSeason() {
+  const a = $('#hero-season');
+  const row = featuredSeason();
+  a.hidden = !row;
+  if (!row) return;
+  const { occasion: o, next } = row;
+  const when = countdownLabel(next.days);
+  a.href = createHref(o.id);
+  a.setAttribute('aria-label', `Tạo thiệp ${o.name} — ${when}`);
+  const ico = $('#hero-season-ico');
+  ico.dataset.theme = o.cover.theme; // nền biểu tượng theo theme của dịp (giống .up-glyph)
+  ico.replaceChildren(coverArt(o, 'hero-season-emoji', 'hero-season-img'));
+  $('#hero-season-text').textContent = `${o.name} · ${when}`;
+  a.classList.toggle('is-soon', next.days <= 7);
+  a.onclick = () => track('hero-season', o.id); // gán thuộc tính (không addEventListener) để renderHome chạy lại không chồng handler
+}
+
 export function renderHome() {
   initHeroFx();
+  renderSeason();
   const list = $('#upcoming-list');
   list.replaceChildren();
   const items = upcoming(6);

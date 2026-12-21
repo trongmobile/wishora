@@ -211,12 +211,18 @@
         <div data-page="home" hidden>
           <section class="hero">
             <div class="hero-copy">
+              <!-- Nhãn dịp sắp tới: renderHome điền và hiện khi có dịp trong 60 ngày tới -->
+              <a class="hero-season" id="hero-season" href="?page=create" data-nav hidden>
+                <span class="hero-season-ico" id="hero-season-ico" aria-hidden="true"></span>
+                <span class="hero-season-text" id="hero-season-text"></span>
+                <span class="hero-season-go" aria-hidden="true">Tạo thiệp →</span>
+              </a>
               <p class="eyebrow">Gửi lời thương, trao niềm vui</p>
-              <h1>Every Occasion Deserves a Beautiful Wish</h1>
+              <h1>Tạo thiệp chúc mừng online trong 1 phút</h1>
               <p class="hero-vi">Mỗi dịp đặc biệt, một lời chúc ý nghĩa</p>
               <p class="lead">
-                Tạo thiệp cá nhân hóa cho mọi dịp và gửi bất ngờ chỉ bằng một
-                đường link. Không cần tài khoản.
+                Chọn dịp, nhập tên người nhận rồi gửi bất ngờ bằng một đường
+                link qua Zalo, Messenger… Không cần tài khoản.
               </p>
               <div class="hero-cta">
                 <a class="btn btn-primary" href="?page=create" data-nav
@@ -552,40 +558,42 @@
                 <p class="field-note" id="occasion-note"></p>
               </div>
 
-              <div class="field">
-                <label for="name"
-                  >Người nhận
-                  <span class="req" aria-hidden="true">*</span></label
-                >
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  maxlength="60"
-                  placeholder="Ví dụ: Minh Anh"
-                  required
-                  aria-describedby="name-error"
-                />
-                <p class="error" id="name-error" role="alert"></p>
-              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="name"
+                    >Người nhận
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Ví dụ: Minh Anh"
+                    required
+                    aria-describedby="name-error"
+                  />
+                  <p class="error" id="name-error" role="alert"></p>
+                </div>
 
-              <div class="field">
-                <label for="from"
-                  >Người gửi <small>(tên bạn hoặc cửa hàng, tùy chọn)</small></label
-                >
-                <input
-                  id="from"
-                  name="from"
-                  type="text"
-                  maxlength="60"
-                  placeholder="Ví dụ: Lan"
-                  aria-describedby="from-note from-error"
-                />
-                <p class="field-note" id="from-note">
-                  Hiện ở cuối thiệp. Người nhận bấm “Gửi thiệp đáp lại” sẽ có sẵn
-                  tên này trong ô người nhận.
-                </p>
-                <p class="error" id="from-error" role="alert"></p>
+                <div class="field">
+                  <label for="from"
+                    >Người gửi <small>(tùy chọn)</small></label
+                  >
+                  <input
+                    id="from"
+                    name="from"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Ví dụ: Lan"
+                    aria-describedby="from-note from-error"
+                  />
+                  <p class="field-note" id="from-note">
+                    Tên bạn hoặc cửa hàng, hiện cuối thiệp. Người nhận bấm “Gửi
+                    thiệp đáp lại” sẽ có sẵn tên này.
+                  </p>
+                  <p class="error" id="from-error" role="alert"></p>
+                </div>
               </div>
 
               <fieldset class="field" id="relation-field">
@@ -599,20 +607,6 @@
                   aria-label="Mối quan hệ"
                 ></div>
               </fieldset>
-
-              <div class="field">
-                <label for="title"
-                  >Tiêu đề thiệp <small>(tùy chọn)</small></label
-                >
-                <input
-                  id="title"
-                  name="title"
-                  type="text"
-                  maxlength="80"
-                  aria-describedby="title-error"
-                />
-                <p class="error" id="title-error" role="alert"></p>
-              </div>
 
               <div class="field">
                 <label for="message"
@@ -651,42 +645,62 @@
                 ></div>
               </fieldset>
 
-              <fieldset class="field">
-                <legend>Tùy chọn hiệu ứng</legend>
-                <label class="switch">
-                  <input type="checkbox" id="opt-anim" role="switch" checked />
-                  <span class="switch-ui" aria-hidden="true"></span>
-                  <span class="switch-text"
-                    ><strong>Hiệu ứng động</strong
-                    ><small
-                      >Hạt trang trí, confetti và chuyển cảnh (tự điều chỉnh
-                      theo dịp)</small
-                    ></span
+              <details class="more-options" id="more-options">
+                <summary>
+                  Tùy chỉnh thêm
+                  <small>tiêu đề, hiệu ứng, âm thanh</small>
+                </summary>
+                <div class="field">
+                  <label for="title"
+                    >Tiêu đề thiệp <small>(tùy chọn)</small></label
                   >
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="opt-sfx" role="switch" checked />
-                  <span class="switch-ui" aria-hidden="true"></span>
-                  <span class="switch-text"
-                    ><strong>Hiệu ứng âm thanh</strong
-                    ><small
-                      >Tiếng mở thiệp và chuông chúc mừng theo từng dịp — chỉ
-                      phát khi người nhận bấm mở, họ vẫn tắt được</small
-                    ></span
-                  >
-                </label>
-                <label class="switch" id="music-row">
-                  <input type="checkbox" id="opt-music" role="switch" />
-                  <span class="switch-ui" aria-hidden="true"></span>
-                  <span class="switch-text"
-                    ><strong>Nhạc nền</strong
-                    ><small
-                      >Giai điệu Happy Birthday — mặc định tắt, chỉ phát khi bạn
-                      bật</small
-                    ></span
-                  >
-                </label>
-              </fieldset>
+                  <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    maxlength="80"
+                    aria-describedby="title-error"
+                  />
+                  <p class="error" id="title-error" role="alert"></p>
+                </div>
+
+                <fieldset class="field">
+                  <legend>Tùy chọn hiệu ứng</legend>
+                  <label class="switch">
+                    <input type="checkbox" id="opt-anim" role="switch" checked />
+                    <span class="switch-ui" aria-hidden="true"></span>
+                    <span class="switch-text"
+                      ><strong>Hiệu ứng động</strong
+                      ><small
+                        >Hạt trang trí, confetti và chuyển cảnh (tự điều chỉnh
+                        theo dịp)</small
+                      ></span
+                    >
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" id="opt-sfx" role="switch" checked />
+                    <span class="switch-ui" aria-hidden="true"></span>
+                    <span class="switch-text"
+                      ><strong>Hiệu ứng âm thanh</strong
+                      ><small
+                        >Tiếng mở thiệp và chuông chúc mừng theo từng dịp — chỉ
+                        phát khi người nhận bấm mở, họ vẫn tắt được</small
+                      ></span
+                    >
+                  </label>
+                  <label class="switch" id="music-row">
+                    <input type="checkbox" id="opt-music" role="switch" />
+                    <span class="switch-ui" aria-hidden="true"></span>
+                    <span class="switch-text"
+                      ><strong>Nhạc nền</strong
+                      ><small
+                        >Giai điệu Happy Birthday — mặc định tắt, chỉ phát khi bạn
+                        bật</small
+                      ></span
+                    >
+                  </label>
+                </fieldset>
+              </details>
 
               <div class="actions">
                 <button type="button" class="btn btn-ghost" id="btn-preview">
