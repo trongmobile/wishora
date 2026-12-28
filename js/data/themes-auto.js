@@ -177,5 +177,50 @@ export const AUTO_THEMES = [
       ],
       "charRatio": 0.2
     }
+  },
+  {
+    "id": "midnight-firework",
+    "name": "Midnight Firework",
+    "description": "Khoảnh khắc giao thừa rực rỡ với bầu trời đêm pháo hoa lung linh",
+    "colors": [
+      "#0f172a",
+      "#f59e0b",
+      "#1e1b4b"
+    ],
+    "intro": "gift",
+    "group": "tet",
+    "occasionId": "giao-thua",
+    "sample": "Chúc Mừng Năm Mới",
+    "seal": "⭐",
+    "decor": [
+      "🎆",
+      "✨",
+      "🎇"
+    ],
+    "ambient": {
+      "chars": [
+        "✨",
+        "🎆",
+        "🌟",
+        "🎇",
+        "💫"
+      ],
+      "count": 20,
+      "motion": "twinkle"
+    },
+    "confetti": {
+      "colors": [
+        "#f59e0b",
+        "#ef4444",
+        "#ec4899",
+        "#3b82f6",
+        "#10b981"
+      ],
+      "chars": [
+        "✨",
+        "🎉"
+      ],
+      "charRatio": 0.3
+    }
   }
 ];

@@ -797,6 +797,19 @@
   --gift-1: #f3e5ab; --gift-2: #d4af37; --ribbon: #fff8dc; --gift-border: 0; --glow: rgba(243, 229, 171, 0.9);
   --env-1: #f3e5ab; --env-2: #d4af37; --env-3: #f7eec8; --seal: #aa8c2c;
 }
+/* Midnight Firework */
+[data-theme="midnight-firework"] {
+  --bg: linear-gradient(160deg, #0f172a, #1e1b4b);
+  --ink: #f8fafc; --ink-soft: #b5b7c2; --accent: #f59e0b;
+  --panel-bg: rgba(21, 19, 53, 0.66); --panel-border: 1px solid rgba(245, 158, 11, 0.5); --panel-radius: 28px;
+  --panel-shadow: 0 24px 60px rgba(245, 158, 11, 0.3), inset 0 0 0 6px rgba(255, 255, 255, 0.06);
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --btn-bg: linear-gradient(135deg, #f59e0b, #f6ac2d); --btn-ink: #1a1a1a; --btn-shadow: 0 10px 26px rgba(245, 158, 11, 0.4);
+  --name-color: #f59e0b;
+  --divider-glyph: "✦"; --emoji: "🎆";
+  --gift-1: #d97706; --gift-2: #f59e0b; --ribbon: #ffffff; --gift-border: 0; --glow: rgba(217, 119, 6, 0.9);
+  --env-1: #d97706; --env-2: #f59e0b; --env-3: #e6a75d; --seal: #c47e09;
+}
 /* AUTO-THEMES:END */
 
 /* ---------- Trang trí chung cho thiệp chúc mừng (data-kind="greeting") ---------- */

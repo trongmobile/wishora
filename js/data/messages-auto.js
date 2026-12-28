@@ -262,22 +262,58 @@ export const AUTO_MESSAGES = {
     "family": [
       "Cảm ơn ba mẹ đã luôn kiên nhẫn, tận tụy với nghề y để cứu người. Chúc ba mẹ ngày 27/2 thật trọn vẹn và luôn bình an.",
       "Con rất tự hào về công việc cao quý mà gia đình mình đang theo đuổi. Nhân ngày Thầy thuốc Việt Nam, con chúc nhà mình luôn mạnh khỏe để tiếp tục sứ mệnh.",
-      "Nhìn những ca trực xuyên đêm của mẹ, con càng thương và trân trọng nghề bác sĩ nhiều hơn. Mong mẹ luôn giữ gìn sức khỏe để vững tay chèo."
+      "Nhìn những ca trực xuyên đêm của mẹ, con càng thương và trân trọng nghề bác sĩ nhiều hơn. Mong mẹ luôn giữ gìn sức khỏe để vững tay chèo.",
+      "Nghề y vất vả với những đêm trực dài, con vô cùng thấu hiểu và tự hào về sự hy sinh thầm lặng của người thân trong nhà. Chúc ba mẹ ngày 27/2 luôn vững vàng tay nghề và thật nhiều sức khỏe.",
+      "Chứng kiến sự tận tụy mà gia đình mình dành cho từng người bệnh, con càng thêm kính trọng áo blouse trắng. Chúc nhà mình ngày Thầy thuốc Việt Nam ngập tràn niềm vui và luôn bình an."
     ],
     "doctor": [
       "Kính chúc y bác sĩ luôn giữ vững tấm lòng của lương y, tiếp tục là chỗ dựa vững chắc cho sức khỏe của nhân dân.",
       "Kính chúc bác sĩ luôn giữ gìn sức khỏe thật tốt để tiếp tục cống hiến cho sự nghiệp cứu người đầy cao cả và nhân văn.",
-      "Xin gửi lời tri ân chân thành đến bác sĩ vì sự tận tâm và chu đáo trong suốt thời gian qua. Chúc bác sĩ luôn bình an và thành công."
+      "Xin gửi lời tri ân chân thành đến bác sĩ vì sự tận tâm và chu đáo trong suốt thời gian qua. Chúc bác sĩ luôn bình an và thành công.",
+      "Kính chúc y bác sĩ luôn giữ trọn vẹn sự kiên nhẫn và lòng nhân ái để đối mặt với mọi thử thách trong nghề. Cảm ơn sự cống hiến không mệt mỏi vì sức khỏe của cộng đồng."
     ],
     "friend": [
       "Nể phục sự kiên cường và tấm lòng của bạn với bệnh nhân. Chúc mừng 27/2 bạn nhé, chúc bạn luôn giữ vững tinh thần lạc quan và trái tim ấm áp.",
       "Lại một mùa 27/2 bận rộn với các ca trực của bạn. Mong bạn luôn đủ sức khỏe và bình an để tiếp tục hành trình chăm sóc sức khỏe cho mọi người.",
-      "Chúc mừng ngày Thầy thuốc Việt Nam tới người bạn đồng nghiệp áo trắng của mình. Chúc bạn luôn giữ được nụ cười và năng lượng tích cực mỗi ngày."
+      "Chúc mừng ngày Thầy thuốc Việt Nam tới người bạn đồng nghiệp áo trắng của mình. Chúc bạn luôn giữ được nụ cười và năng lượng tích cực mỗi ngày.",
+      "Biết là nghề y áp lực và thiếu ngủ nhiều, mình chỉ mong bạn luôn giữ gìn sức khỏe thật tốt. Chúc mừng ngày Thầy thuốc Việt Nam, hãy luôn kiên định với con đường bạn đã chọn nhé."
     ],
     "default": [
       "Kính chúc toàn thể đội ngũ y bác sĩ luôn tràn đầy nhiệt huyết và giữ vững tay nghề để chăm sóc tốt nhất cho sức khỏe nhân dân.",
       "Xin gửi lời tri ân sâu sắc đến những người làm trong ngành y, những người luôn thầm lặng cống hiến vì sự sống và sức khỏe cộng đồng.",
-      "Nhân ngày 27/2, xin chúc những người mang trên mình áo blouse trắng luôn bình an, hạnh phúc và gặp nhiều may mắn trong cuộc sống."
+      "Nhân ngày 27/2, xin chúc những người mang trên mình áo blouse trắng luôn bình an, hạnh phúc và gặp nhiều may mắn trong cuộc sống.",
+      "Kính chúc toàn thể những người làm công tác y tế luôn giữ vững sự minh mẫn và đôi bàn tay khéo léo để cứu giúp nhiều bệnh nhân hơn nữa. Xin tri ân những đóng góp thầm lặng của ngành y."
+    ]
+  },
+  "women-day-08-03": {
+    "mother": [
+      "Cảm ơn mẹ vì luôn là chỗ dựa vững chắc và ôn hòa nhất của con. Chúc mẹ ngày 8/3 bình an và thật nhiều tiếng cười.",
+      "Mong mẹ luôn giữ gìn sức khỏe để đi cùng con dài lâu. Chúc người phụ nữ tuyệt vời nhất của nhà mình một ngày 8/3 thật hạnh phúc.",
+      "Nụ cười của mẹ là niềm vui lớn nhất của con mỗi ngày. Chúc mẹ 8/3 tràn ngập yêu thương và luôn an vui bên gia đình."
+    ],
+    "wife": [
+      "Cảm ơn em đã chọn đồng hành cùng anh để xây dựng tổ ấm này. Chúc vợ yêu ngày 8/3 luôn rạng rỡ và mãi là hậu phương vững chắc của anh.",
+      "Nhìn cách em chăm lo cho gia đình, anh càng trân trọng em hơn. Chúc người bạn đời của anh một ngày 8/3 thật ý nghĩa và tràn ngập niềm vui.",
+      "Mong mỗi ngày trôi qua với em đều nhẹ nhàng và hạnh phúc. Chúc vợ yêu ngày 8/3 ngập tràn hoa, quà và cả sự yêu chiều từ anh."
+    ],
+    "lover": [
+      "Cảm ơn em vì đã mang đến cho thế giới của anh biết bao màu tươi mới. Chúc cô gái của anh ngày 8/3 ngập tràn hoa và tiếng cười.",
+      "Chúc em ngày 8/3 thật ngọt ngào và lúc nào cũng rạng rỡ như ánh nắng ban mai. Mong chúng mình sẽ có thêm thật nhiều kỷ niệm đẹp bên nhau."
+    ]
+  },
+  "white-day": {
+    "friend": [
+      "Nhận được quà của bạn hôm Valentine, hôm nay White Day mình phải đáp lễ ngay cho phải phép. Chúc bạn luôn vui và có một ngày thật ngọt ngào.",
+      "Cảm ơn món quà hôm trước nhé. Hôm nay White Day chúc bạn lúc nào cũng được yêu thương và gặp nhiều niềm vui.",
+      "Gửi lại chút năng lượng ngọt ngào nhân ngày White Day cho đứa bạn dễ thương. Chúc bạn một ngày thật trọn vẹn."
+    ],
+    "lover": [
+      "Cảm ơn bạn đã luôn ở bên và trao cho mình những điều dịu dàng nhất. Chúc người yêu của mình một ngày White Day thật hạnh phúc.",
+      "Hôm nay là cơ hội để mình nói rằng mình cũng thương bạn nhiều như cách bạn thương mình vậy. Chúc mừng White Day.",
+      "Tình cảm của bạn làm mùa này ấm áp hơn hẳn. White Day này, mình gửi trọn vẹn trái tim mình đến bạn."
+    ],
+    "default": [
+      "Chúc mừng White Day! Ngày để gửi gắm sự trân trọng và những lời chúc tốt đẹp nhất đến người quan trọng."
     ]
   }
 };
